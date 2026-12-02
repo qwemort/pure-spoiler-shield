@@ -1,12 +1,12 @@
 # Pure Spoiler Blocker
 
-[![external requests in code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/qwemort/pure-spoiler-shield/main/badges/network.json)](PRIVACY-REPORT.md) [![telemetry](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/qwemort/pure-spoiler-shield/main/badges/telemetry.json)](PRIVACY-REPORT.md)
+[![external requests in code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/qwemort/pure-spoiler-shield/main/badges/network.json)](PRIVACY-REPORT.md) [![telemetry](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/qwemort/pure-spoiler-shield/main/badges/telemetry.json)](PRIVACY-REPORT.md) [![word tests](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/qwemort/pure-spoiler-shield/main/badges/tests.json)](.github/workflows/tests.yml)
 
 A browser extension that blurs or hides spoilers for the games, shows, films and anime you choose, on YouTube, Reddit and X. Everything runs inside your browser: no account, no analytics, no tracking.
 
 - Chrome: https://chromewebstore.google.com/detail/aloilpojkoblacapdlknacjiljgjibng
-- Firefox: Pure Spoiler Blocker on addons.mozilla.org (1.4.0, new name comes with 1.4.1)
-- Guide: [How to avoid GTA 6 spoilers on YouTube, Reddit and X](https://qwemort.github.io/pure-guides/avoid-gta-6-spoilers.html)
+- Firefox (computer and Android): https://addons.mozilla.org/firefox/addon/pure-mute/
+- How it works, permissions and the latest network check: https://mutespoilers.com/extension/how-it-works/
 
 ## Why the source is here
 
@@ -24,7 +24,7 @@ This code is licensed under the [PolyForm Shield License 1.0.0](LICENSE). In pla
 
 ## Free, all of it
 
-Since 1.4 everything is free: all ready-made lists (60), your own titles, "I watched up to episode N", release and end dates, trusted channels and backup. No account, no license, no network requests. Versions up to 1.3 had a paid Pro tier; it was removed.
+Since 1.4 everything is free: all ready-made lists (60 in 1.5.0), your own titles, "I watched up to episode N", release and end dates, trusted channels and backup. No account, no license, no network requests. Versions up to 1.3 had a paid Pro tier; it was removed.
 
 ## Limits
 
@@ -34,7 +34,7 @@ It works on text, so a spoiler that exists only inside an image or a video frame
 
 ```
 python3 tools/build.py          # checks the manifests and writes release/ (zips + unpacked folders)
-node tests/words-test.mjs       # judge, shields, episodes
+node tests/words-test.mjs       # judge, shields, episodes (also runs on every push: .github/workflows/tests.yml)
 ```
 
 Load the unpacked folder from `release/` in Chrome (`chrome://extensions`, Developer mode, Load unpacked) or in Firefox (`about:debugging`). `tests/ss-test.mjs` and `tests/ss-firefox.py` need Playwright or geckodriver and local paths adjusted to your machine.

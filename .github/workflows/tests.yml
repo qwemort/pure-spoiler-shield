@@ -1,0 +1,31 @@
+name: tests
+# Word-matching tests on every change. Result is public: the green check on each commit and badges/tests.json.
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'manifests/**']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Run
+        run: |
+          node tests/words-test.mjs | tee out.txt
+          line=$(grep -E '^[0-9]+ passed, [0-9]+ failed' out.txt | tail -1)
+          pass=$(echo "$line" | awk '{print $1}'); fail=$(echo "$line" | awk '{print $3}')
+          color=brightgreen; [ "$fail" = "0" ] || color=red
+          printf '{"schemaVersion":1,"label":"word tests","message":"%s passed, %s failed","color":"%s"}\n' "$pass" "$fail" "$color" > badges/tests.json
+          [ "$fail" = "0" ]
+      - name: Save badge
+        if: always()
+        run: |
+          git config user.name "tests bot"; git config user.email "actions@users.noreply.github.com"
+          git add badges/tests.json
+          git diff --cached --quiet || { git commit -qm "tests badge: $(date -u +%F)"; git pull --rebase -q origin main; git push; }
