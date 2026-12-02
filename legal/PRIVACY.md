@@ -20,12 +20,15 @@ Pure Spoiler Blocker is a browser extension that hides possible spoilers for gam
 - Your settings (on/off, the titles and words you protect and their level and dates, folded comments, paused time, sites where it is off, "protect until" date, trusted and always-hidden authors). Words you hide with the right-click menu are saved the same way.
 - A counter of how many blocks were hidden in total (a number only).
 - A counter of blocks hidden this week (a number and the Monday of that week, nothing else).
-- Whether you already saw the review request.
+- Whether you already saw the review request (and how many times it was shown, at most 2).
+- The day you first installed it (shown only in the problem report you copy yourself).
 - All of this is in the browser's local extension storage and is removed together with the extension.
 
 ## Network requests
 
-The extension makes **no network requests**. The code contains no way to send data (no fetch, no XMLHttpRequest, no WebSocket, no beacon), and every version is checked for the usual ways of sending data (an automatic code check plus a test that watches the network while the extension runs). Such checks can miss an unusual trick, so the source code is public for you to read. Earlier versions (up to 1.3) checked a paid license with Gumroad; that feature and its permission were removed in 1.4, and any old license data is deleted from your device when the extension updates.
+The extension makes **no network requests**. The code contains no way to send data (no fetch, no XMLHttpRequest, no WebSocket, no beacon), and every version is checked for the usual ways of sending data (an automatic code check plus a test that watches the network while the extension runs). Such checks can miss an unusual trick, so the source code is public for you to read.
+
+One exception you may notice: when you remove the extension, your browser opens the static page https://mutespoilers.com/bye/ that asks what went wrong. The address carries no data (no ID, no version, no settings), and the page has no forms that send anything by themselves; like any web page, the site's server sees the usual request. Earlier versions (up to 1.3) checked a paid license with Gumroad; that feature and its permission were removed in 1.4, and any old license data is deleted from your device when the extension updates.
 
 The source code is open to read: https://github.com/qwemort/pure-spoiler-shield
 

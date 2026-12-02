@@ -1,6 +1,6 @@
 {
  "extDesc": {
-  "message": "동영상 사이트, SNS, 검색에서 게임, 드라마, 영화, 애니 스포일러를 흐리게 합니다. 데이터는 브라우저 밖으로 나가지 않습니다."
+  "message": "YouTube, Reddit, X에서 GTA 6, 게임, 드라마, 애니 스포일러를 차단합니다. 무료이며 데이터는 브라우저 밖으로 나가지 않습니다."
  },
  "tagline": {
   "message": "GTA VI나 새 시즌을 기다리나요? 스포일러를 피하세요."
@@ -9,7 +9,7 @@
   "message": "보호 켜기/끄기"
  },
  "veil_label": {
-  "message": "Hidden by list: {0}\nClick to show"
+  "message": "목록으로 숨김: {0}\n클릭하면 보기"
  },
  "veil_confirm": {
   "message": "한 번 더 클릭하면 보입니다.\n스토리 스포일러일 수 있어요."
@@ -100,9 +100,6 @@
  },
  "review_btn": {
   "message": "리뷰 남기기"
- },
- "later_btn": {
-  "message": "숨기기"
  },
  "report_btn": {
   "message": "문제가 있나요? 알려 주세요"
@@ -333,120 +330,141 @@
   "message": "이 작성자는 항상 숨기기"
  },
  "st_empty_title": {
-  "message": "Nothing to dodge here."
+  "message": "여기에는 가릴 것이 없어요."
  },
  "st_empty_sub": {
-  "message": "Safe to scroll."
+  "message": "마음 놓고 스크롤하세요."
  },
  "week_line": {
-  "message": "This week: {0} · all time: {1}"
+  "message": "이번 주: {0} · 전체: {1}"
  },
  "share_title": {
-  "message": "Share"
+  "message": "공유"
  },
  "card_btn": {
-  "message": "Copy my week as a picture"
+  "message": "이번 주 기록을 이미지로 복사"
  },
  "card_copied": {
-  "message": "Picture copied. Paste it into a post."
+  "message": "이미지를 복사했어요. 게시물에 붙여 넣으세요."
  },
  "card_saved": {
-  "message": "Picture saved as a file."
+  "message": "이미지를 파일로 저장했어요."
  },
  "card_title_release": {
-  "message": "{0} week: spoilers covered"
+  "message": "{0} 주간: 가린 스포일러"
  },
  "card_title": {
-  "message": "spoilers covered this week"
+  "message": "이번 주에 가린 스포일러"
  },
  "card_foot": {
-  "message": "free, 0 network requests"
+  "message": "무료, 네트워크 요청 0"
  },
  "hero_armed": {
-  "message": "covered"
+  "message": "가림"
  },
  "hero_armed_label": {
-  "message": "One click arms it."
+  "message": "한 번 클릭하면 준비돼요."
  },
  "hero_armed_line": {
-  "message": "Click again to see how it works."
+  "message": "한 번 더 클릭하면 작동 방식을 볼 수 있어요."
  },
  "hero_open": {
-  "message": "open"
+  "message": "열림"
  },
  "all_time": {
-  "message": "all time"
+  "message": "전체"
  },
  "brand_name": {
-  "message": "Show the name “Shield” on the cover"
+  "message": "덮개에 “Shield” 이름 표시"
  },
  "yt_check": {
-  "message": "Check on YouTube"
+  "message": "YouTube에서 확인"
  },
  "yt_added": {
-  "message": "Added: {0}."
+  "message": "추가됨: {0}."
  },
  "sl_title": {
-  "message": "Share a spoiler without spoiling anyone"
+  "message": "아무도 스포당하지 않게 스포일러 공유"
  },
  "sl_about_ph": {
-  "message": "What is it about? (shown openly)"
+  "message": "무슨 내용인가요? (그대로 보여요)"
  },
  "sl_text_ph": {
-  "message": "The spoiler"
+  "message": "스포일러"
  },
  "sl_copy": {
-  "message": "Copy spoiler link"
+  "message": "스포일러 링크 복사"
  },
  "sl_copied": {
-  "message": "Link copied. People see a blur and choose to open it."
+  "message": "링크를 복사했어요. 받는 사람은 덮개를 보고 열지 선택해요."
  },
  "sl_need": {
-  "message": "Write the spoiler first."
+  "message": "먼저 스포일러를 써 주세요."
  },
  "sl_hint": {
-  "message": "The text sits inside the link, after the # sign. Nobody stores it; anyone with the link can read it."
+  "message": "내용은 링크 안, # 기호 뒤에 있어요. 아무도 저장하지 않지만 링크가 있는 사람은 누구나 읽을 수 있어요."
  },
  "code_title": {
-  "message": "Share my lists as one line of text"
+  "message": "내 목록을 한 줄 텍스트로 공유"
  },
  "code_copy": {
-  "message": "Copy my code"
+  "message": "내 코드 복사"
  },
  "code_copied": {
-  "message": "Code copied."
+  "message": "코드를 복사했어요."
  },
  "code_paste_ph": {
-  "message": "Paste a code from a friend"
+  "message": "친구의 코드 붙여 넣기"
  },
  "code_load": {
-  "message": "Add these lists"
+  "message": "이 목록 추가"
  },
  "code_bad": {
-  "message": "This is not a Spoiler Blocker code."
+  "message": "Spoiler Blocker 코드가 아니에요."
  },
  "code_done": {
-  "message": "Added: {0}."
+  "message": "추가됨: {0}."
  },
  "site_fail": {
-  "message": "This did not switch on. Reload the extension and try again."
+  "message": "켜지지 않았어요. 확장 프로그램을 새로 고친 뒤 다시 시도하세요."
  },
  "code_have": {
-  "message": "You already have these lists."
+  "message": "이미 있는 목록이에요."
  },
  "review_title_end": {
-  "message": "Your protection ended. Did it save you?"
+  "message": "보호 기간이 끝났어요. 도움이 됐나요?"
  },
  "zero_net": {
-  "message": "Network requests: 0"
+  "message": "네트워크 요청: 0"
  },
  "source_link": {
-  "message": "Source code"
+  "message": "소스 코드"
  },
  "veil_label_own": {
-  "message": "Hidden by your title: {0}\nClick to show"
+  "message": "내 작품으로 숨김: {0}\n클릭하면 보기"
  },
  "dodged_other": {
-  "message": "spoilers dodged on this page"
+  "message": "개의 스포일러를 이 페이지에서 피함"
+ },
+ "review_missed": {
+  "message": "놓친 스포일러 신고"
+ },
+ "relay_title": {
+  "message": "곧 공개"
+ },
+ "relay_today": {
+  "message": "오늘"
+ },
+ "relay_hint": {
+  "message": "지금 목록에는 기다리는 공개가 없어요. 다음 작품을 한 번에 켜세요."
+ },
+ "share_hint": {
+  "message": "스포일러를 싫어하는 친구가 있나요? 링크를 보내 주세요."
+ },
+ "extName": {
+  "message": "스포일러 차단기 — Pure Mute (게임·드라마·애니)"
+ },
+ "extNameShort": {
+  "message": "스포일러 차단기 — Pure Mute"
  }
 }

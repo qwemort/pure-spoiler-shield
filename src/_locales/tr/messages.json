@@ -1,6 +1,6 @@
 {
  "extDesc": {
-  "message": "Video sitelerinde, sosyal ağlarda ve aramada oyun, dizi, film ve anime spoilerlarını bulanıklaştırır. Her şey tarayıcıda."
+  "message": "YouTube, Reddit ve X'te GTA 6, oyun, dizi ve anime spoilerlarını engeller. Ücretsiz, her şey tarayıcıda."
  },
  "tagline": {
   "message": "GTA VI’yı ya da yeni sezonu mu bekliyorsun? Spoiler yeme."
@@ -9,7 +9,7 @@
   "message": "Koruma açık/kapalı"
  },
  "veil_label": {
-  "message": "Hidden by list: {0}\nClick to show"
+  "message": "Liste tarafından gizlendi: {0}\nGöstermek için tıkla"
  },
  "veil_confirm": {
   "message": "Göstermek için tekrar tıkla.\nHikâyeyi bozabilir."
@@ -106,9 +106,6 @@
  },
  "review_btn": {
   "message": "Değerlendirme yaz"
- },
- "later_btn": {
-  "message": "Gizle"
  },
  "report_btn": {
   "message": "Bir sorun mu var? Bana yaz"
@@ -339,123 +336,144 @@
   "message": "Bu yazarları hep gizle"
  },
  "st_empty_title": {
-  "message": "Nothing to dodge here."
+  "message": "Burada gizlenecek bir şey yok."
  },
  "st_empty_sub": {
-  "message": "Safe to scroll."
+  "message": "Rahatça kaydır."
  },
  "week_line": {
-  "message": "This week: {0} · all time: {1}"
+  "message": "Bu hafta: {0} · toplam: {1}"
  },
  "share_title": {
-  "message": "Share"
+  "message": "Paylaş"
  },
  "card_btn": {
-  "message": "Copy my week as a picture"
+  "message": "Haftamı resim olarak kopyala"
  },
  "card_copied": {
-  "message": "Picture copied. Paste it into a post."
+  "message": "Resim kopyalandı. Bir gönderiye yapıştır."
  },
  "card_saved": {
-  "message": "Picture saved as a file."
+  "message": "Resim dosya olarak kaydedildi."
  },
  "card_title_release": {
-  "message": "{0} week: spoilers covered"
+  "message": "{0} haftası: kapatılan spoilerlar"
  },
  "card_title": {
-  "message": "spoilers covered this week"
+  "message": "bu hafta kapatılan spoilerlar"
  },
  "card_foot": {
-  "message": "free, 0 network requests"
+  "message": "ücretsiz, 0 ağ isteği"
  },
  "hero_armed": {
-  "message": "covered"
+  "message": "kapalı"
  },
  "hero_armed_label": {
-  "message": "One click arms it."
+  "message": "Bir tık hazırlar."
  },
  "hero_armed_line": {
-  "message": "Click again to see how it works."
+  "message": "Nasıl çalıştığını görmek için tekrar tıkla."
  },
  "hero_open": {
-  "message": "open"
+  "message": "açık"
  },
  "all_time": {
-  "message": "all time"
+  "message": "toplam"
  },
  "brand_name": {
-  "message": "Show the name “Shield” on the cover"
+  "message": "Kapakta “Shield” adını göster"
  },
  "yt_check": {
-  "message": "Check on YouTube"
+  "message": "YouTube’da kontrol et"
  },
  "yt_added": {
-  "message": "Added: {0}."
+  "message": "Eklendi: {0}."
  },
  "sl_title": {
-  "message": "Share a spoiler without spoiling anyone"
+  "message": "Kimseyi spoilerlamadan bir spoiler paylaş"
  },
  "sl_about_ph": {
-  "message": "What is it about? (shown openly)"
+  "message": "Ne hakkında? (açıkça görünür)"
  },
  "sl_text_ph": {
-  "message": "The spoiler"
+  "message": "Spoiler"
  },
  "sl_copy": {
-  "message": "Copy spoiler link"
+  "message": "Spoiler bağlantısını kopyala"
  },
  "sl_copied": {
-  "message": "Link copied. People see a blur and choose to open it."
+  "message": "Bağlantı kopyalandı. İnsanlar bir kapak görür ve açıp açmamayı seçer."
  },
  "sl_need": {
-  "message": "Write the spoiler first."
+  "message": "Önce spoilerı yaz."
  },
  "sl_hint": {
-  "message": "The text sits inside the link, after the # sign. Nobody stores it; anyone with the link can read it."
+  "message": "Metin bağlantının içinde, # işaretinden sonra. Kimse saklamaz; bağlantısı olan herkes okuyabilir."
  },
  "code_title": {
-  "message": "Share my lists as one line of text"
+  "message": "Listelerimi tek satır metin olarak paylaş"
  },
  "code_copy": {
-  "message": "Copy my code"
+  "message": "Kodumu kopyala"
  },
  "code_copied": {
-  "message": "Code copied."
+  "message": "Kod kopyalandı."
  },
  "code_paste_ph": {
-  "message": "Paste a code from a friend"
+  "message": "Bir arkadaşının kodunu yapıştır"
  },
  "code_load": {
-  "message": "Add these lists"
+  "message": "Bu listeleri ekle"
  },
  "code_bad": {
-  "message": "This is not a Spoiler Blocker code."
+  "message": "Bu bir Spoiler Blocker kodu değil."
  },
  "code_done": {
-  "message": "Added: {0}."
+  "message": "Eklendi: {0}."
  },
  "site_fail": {
-  "message": "This did not switch on. Reload the extension and try again."
+  "message": "Açılmadı. Eklentiyi yeniden yükle ve tekrar dene."
  },
  "code_have": {
-  "message": "You already have these lists."
+  "message": "Bu listeler zaten sende var."
  },
  "review_title_end": {
-  "message": "Your protection ended. Did it save you?"
+  "message": "Korumanın süresi doldu. Seni kurtardı mı?"
  },
  "zero_net": {
-  "message": "Network requests: 0"
+  "message": "Ağ istekleri: 0"
  },
  "source_link": {
-  "message": "Source code"
+  "message": "Kaynak kodu"
  },
  "veil_label_own": {
-  "message": "Hidden by your title: {0}\nClick to show"
+  "message": "Senin başlığın tarafından gizlendi: {0}\nGöstermek için tıkla"
  },
  "dodged_one": {
-  "message": "spoiler dodged on this page"
+  "message": "bu sayfada kaçınılan spoiler"
  },
  "dodged_other": {
-  "message": "spoilers dodged on this page"
+  "message": "bu sayfada kaçınılan spoiler"
+ },
+ "review_missed": {
+  "message": "Kaçan bir spoiler bildir"
+ },
+ "relay_title": {
+  "message": "Yakında çıkanlar"
+ },
+ "relay_today": {
+  "message": "bugün"
+ },
+ "relay_hint": {
+  "message": "Listelerin artık bir çıkış beklemiyor. Sıradakini tek tıkla aç."
+ },
+ "share_hint": {
+  "message": "Spoilerdan nefret eden birini tanıyor musun? Ona bağlantıyı gönder."
+ },
+ "extName": {
+  "message": "Spoiler Engelleyici — Pure Mute: oyun, dizi ve anime"
+ },
+ "extNameShort": {
+  "message": "Spoiler Engelleyici — Pure Mute"
  }
 }

@@ -33,6 +33,8 @@
   const foldSel = COMMENTS[SITE].join(',');
   const linkSel = (P.LINKS[SITE] || []).join(',');
   const keepSel = (P.KEEP[SITE] || []).join(',');
+  const stopSel = ((P.STOP && P.STOP[SITE]) || []).join(',');
+  const PLAYER_TILE = SITE === 'youtube' ? '.html5-video-player *, #movie_player *' : '';   // blocks the player places itself
   const skipSel = (P.SKIP_ZONE[SITE] || []).join(',');
   const WATCH = P.WATCH[SITE] || null;
   // the site's frame and its private parts (inbox, notifications, messages) — never covered
@@ -167,6 +169,8 @@
     if (outer) return false;                        // a bigger veil already covers it
     for (const inner of el.querySelectorAll('.pss-veil')) unveil(inner);   // one veil per item, not a veil on a veil
     el.classList.remove('pss-fading');
+    // 1.5.0: inside the video player only (end-screen tiles are absolute there), so a feed never pays for a style read per veil
+    if (PLAYER_TILE && el.matches(PLAYER_TILE)) { try { const pos = getComputedStyle(el).position; el.classList.toggle('pss-pos', pos === 'absolute' || pos === 'fixed' || pos === 'sticky'); } catch (e) { /* ignore */ } }
     el.classList.add('pss-veil');
     measureLater(el);
     el.dataset.pssReason = why;
@@ -245,7 +249,7 @@
     if (el.classList.contains('pss-removed')) { el.classList.remove('pss-gone', 'pss-removed'); veiled.delete(el); }
     if (!el.classList.contains('pss-veil')) return;
     const done = () => {
-      el.classList.remove('pss-veil', 'pss-small', 'pss-tiny', 'pss-armed');
+      el.classList.remove('pss-veil', 'pss-small', 'pss-tiny', 'pss-armed', 'pss-pos');
       delete el.dataset.pssLabel; delete el.dataset.pssReason; delete el.dataset.pssBase; delete el.dataset.pssUp;
       textVeils.delete(el);
       for (const k of el.querySelectorAll('.pss-keep')) k.classList.remove('pss-keep', 'pss-keep-rel');
@@ -418,6 +422,9 @@
       if (!p || p === document.body || p === document.documentElement) break;
       let other = false;
       for (const x of p.querySelectorAll(linkSel)) if ((x.getAttribute('href') || '') !== href) { other = true; break; }
+      // 1.5.0: a video page links to the same video several times, so the climb went up into the comment list
+      // (TikTok: one veil ~3100 px). A block that holds a comment is past the item.
+      if (!other && stopSel && p.querySelector(stopSel)) other = true;
       if (other) break;
       c = p;
     }

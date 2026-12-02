@@ -12,18 +12,24 @@
   const ua = navigator.userAgent;
   const IS_FF = /\bFirefox\//.test(ua); 
   const FIREFOX_SLUG = 'pure-spoiler-shield';
-  const SPOILER_LINK = 'https://qwemort.github.io/pure-guides/s/';
-  const REVIEW_AFTER = 25;   // spoilers hidden before the one-time review card
+  const SPOILER_LINK = 'https://mutespoilers.com/s/';
+  const ISSUES = 'https://github.com/qwemort/pure-spoiler-shield/issues/new';
+  const REVIEW_AFTER = 15;   // 1.5.0: spoilers hidden before the review card (the "it worked" moment)
+  const REVIEW_SHOWS = 2;    // 1.5.0: the card is shown in at most 2 openings of the window, ever
+  const RELAY_MAX = 5;       // 1.5.0: how many upcoming releases the "next up" card offers
   const PAUSE_MIN = 5;
   const DEFAULT_SHIELDS = [{ id: 'gta6', preset: 'gta6', mode: 'spoilers', action: 'blur', on: true }];
   const DEFAULTS = { enabled: true, comments: true, media: false, offSites: [], pausedUntil: 0, protectUntil: '', everywhere: true, shields: DEFAULT_SHIELDS, hideAI: true, brand: true, trusted: '', blocked: '' };
-  const MAX_SHIELDS = 60;
+  const MAX_SHIELDS = 100;   // 1.5.0: 60 ready lists + room for own titles (was 60 = no room)
   const DAY = /^\d{4}-\d{2}-\d{2}$/;
   let openTune = '';   // id of the shield whose extra settings are open
   let openEdit = '';   // id of the own shield whose words are open for editing
   let openMore = '';   // id of the shield whose dates / episode options are open
   let added = null;    // { name } of the shield just added: offers "Check on YouTube" once
   let S = Object.assign({}, DEFAULTS); let info = {}; let tab = null; let page = null;
+  let reviewCounted = false;
+  let reviewHidden = false;    // "report a missed spoiler" pressed: the card stays away while this window is open   // this opening of the window already counted as one show of the review card
+  const IN_TAB = /[?&]tab=1/.test(location.search);   // 1.5.0: the window opened in a tab (Firefox: picking a file closes the small window)
   const send = (m) => api.runtime.sendMessage(m);
   const lang = () => { try { return api.i18n.getUILanguage(); } catch (e) { return 'en'; } };
   const num = (n) => { try { return new Intl.NumberFormat(lang()).format(n); } catch (e) { return String(n); } };
@@ -111,11 +117,15 @@
     $('untilNote').hidden = !untilPassed;
     if (untilPassed) $('untilNote').textContent = t('until_passed');
 
-    // one review request per install, either after 25 spoilers or when a "protect until" date has run out; never to someone who is switching things off
+    // 1.5.0: the review card after the "it worked" moment (15 covered) or when a "protect until" date has run out; shown in
+    // at most 2 openings of the window, ever; never to someone who is switching things off. Next to it: report a missed spoiler.
     const ended = untilPassed || shields().some((x) => x.on !== false && passed(x.until));
     const switchingOff = off || shields().some((x) => x.on === false);
-    $('review').hidden = !(!info.reviewDone && !switchingOff && (total >= REVIEW_AFTER || ended));
+    const showReview = !info.reviewDone && !reviewHidden && (reviewCounted || (info.reviewShows || 0) < REVIEW_SHOWS) && !switchingOff && (total >= REVIEW_AFTER || ended);
+    $('review').hidden = !showReview;
+    if (showReview && !reviewCounted) { reviewCounted = true; info.reviewShows = (info.reviewShows || 0) + 1; api.storage.local.set({ reviewShows: info.reviewShows }); }
     $('reviewTitle').textContent = t(ended ? 'review_title_end' : 'review_title');
+    renderRelay();
     const ad = added && !openTune;
     $('justAdded').hidden = !ad;
     if (ad) { $('justAddedText').textContent = t('yt_added', added.name); $('ytCheck').href = ytSearch(added.name); }
@@ -141,8 +151,8 @@
   }
   async function refreshInfo() {
     info = await send({ type: 'pss:info' }).catch(() => ({}));
-    const r = await api.storage.local.get({ reviewDone: false });
-    info.reviewDone = r.reviewDone;
+    const r = await api.storage.local.get({ reviewDone: false, reviewShows: 0 });
+    info.reviewDone = r.reviewDone; info.reviewShows = r.reviewShows;
   }
   async function checkPermission() {
     let ok = true;
@@ -208,20 +218,64 @@
       await refreshMore(); render();
       note('moreNote', r.ok === false ? t('site_fail') : '');
     });
-    $('copyReport').addEventListener('click', async () => {
-      const r = ['Pure Spoiler Blocker ' + version, 'site: ' + (page && page.site), 'cards: ' + (page && page.cards), 'items: ' + (page && page.items),
-        'links: ' + (page && page.probe), 'hidden: ' + (page && page.count), 'lists on: ' + shields().filter((x) => x.on !== false).length,
-        'browser: ' + navigator.userAgent.replace(/^.*?(Chrome|Firefox|Edg)\/(\d+).*$/, '$1 $2')].join(' | ');
-      $('copyReport').textContent = (await toClipboard(r)) ? t('report_copied') : r;
-    });
+    $('copyReport').addEventListener('click', () => copyReport($('copyReport')));
     wireShare();
     $('exportBtn').addEventListener('click', exportShields);
-    $('importBtn').addEventListener('click', () => $('importFile').click());
+    /* 1.5.0: in Firefox the file picker closes the small window before the file is read, so the import opens in a tab there. */
+    $('importBtn').addEventListener('click', () => {
+      if (IS_FF && !IN_TAB) { api.tabs.create({ url: api.runtime.getURL('popup.html?tab=1#backup') }).catch(() => {}); window.close(); return; }
+      $('importFile').click();
+    });
     $('importFile').addEventListener('change', importShields);
     const done = () => { api.storage.local.set({ reviewDone: true }); info.reviewDone = true; render(); };
-    $('reviewBtn').href = reviewUrl(); $('reviewBtn').addEventListener('click', done); $('reviewHide').addEventListener('click', done);
+    $('reviewBtn').href = reviewUrl(); $('reviewBtn').addEventListener('click', done);
+    // a missed spoiler goes to a fixed GitHub form: a fixed title and hint, never any text of a page
+    $('reviewMissed').href = ISSUES + '?title=' + encodeURIComponent('[missed spoiler] report') + '&body=' + encodeURIComponent('Write here: the site, the list name and the title that was NOT hidden. Please do not paste the spoiler itself in the title.');
+    $('reviewMissed').addEventListener('click', () => { reviewHidden = true; render(); });
+    $('copyReport2').addEventListener('click', () => copyReport($('copyReport2')));
     $('reviewLink').href = reviewUrl();
     $('mailLink').href = 'mailto:papana44444@gmail.com?subject=' + encodeURIComponent('Pure Spoiler Blocker ' + version + ' — problem');
+  }
+
+  /* 1.5.0: a problem report anyone can copy at any time (not only when a site changed). Numbers only, never text of a page;
+     "days" = whole days since the install, counted on this device (to see if people get stuck before the first use). */
+  async function copyReport(btn) {
+    const days = info.installedAt ? Math.max(0, Math.floor((Date.now() - info.installedAt) / 86400000)) : '?';
+    const r = ['Pure Spoiler Blocker ' + version, 'site: ' + (page && page.site), 'cards: ' + (page && page.cards), 'items: ' + (page && page.items),
+      'links: ' + (page && page.probe), 'hidden: ' + (page && page.count), 'hidden all time: ' + (info.total || 0), 'days since install: ' + days,
+      'lists on: ' + shields().filter((x) => x.on !== false).length,
+      'browser: ' + navigator.userAgent.replace(/^.*?(Chrome|Firefox|Edg)\/(\d+).*$/, '$1 $2')].join(' | ');
+    btn.textContent = (await toClipboard(r)) ? t('report_copied') : r;
+  }
+
+  /* 1.5.0 "next up": when no list of the person waits for a release any more (GTA VI is out, a "protect until" ended),
+     offer the nearest big releases shipped in this version (dates with a source, from mutespoilers.com) — one click each. */
+  function relayPicks() {
+    const have = new Set(shields().map((x) => x.preset).filter(Boolean));
+    const out = [];
+    for (const id of Object.keys(SS.RELEASES || {})) {
+      if (have.has(id)) continue;
+      const p = SS.LIBRARY.find((x) => x.id === id); if (!p) continue;
+      const days = SS.daysUntil(SS.RELEASES[id].date);
+      if (days !== null && days >= 0) out.push({ p, days });
+    }
+    return out.sort((a, b) => a.days - b.days).slice(0, RELAY_MAX);
+  }
+  function renderRelay() {
+    const waiting = shields().some((x) => { if (x.on === false) return false; const d = SS.daysUntil(SS.releaseDay(x)); return d !== null && d >= 0; });
+    const ended = shields().some((x) => x.on !== false && passed(x.until)) || passed(S.protectUntil);
+    const picks = relayPicks();
+    const show = !!S.enabled && picks.length > 0 && (!waiting || ended);
+    $('relay').hidden = !show;
+    const box = $('relayList'); box.textContent = '';
+    if (!show) return;
+    for (const { p, days } of picks) {
+      const b = el('button', 'ss-btn ss-btn-small ss-relay-btn'); b.type = 'button';
+      b.appendChild(el('span', 'ss-relay-name', '+ ' + p.label));
+      b.appendChild(el('span', 'ss-relay-when', days === 0 ? t('relay_today') : inDays(days)));
+      b.addEventListener('click', () => { if (shields().length >= MAX_SHIELDS) { $('addBox').hidden = false; } addPreset(p); });
+      box.appendChild(b);
+    }
   }
 
   /* ---------- sharing: a link to the store, a picture of the week, a spoiler link, a list code. Nothing is sent by us: the person copies or posts it ---------- */
@@ -517,6 +571,7 @@
     const r = await api.storage.local.get({ settings: {} });
     S = Object.assign({}, DEFAULTS, r.settings || {});
     wire();
+    if (IN_TAB) { document.body.classList.add('ss-in-tab'); if (location.hash === '#backup') { $('adv').open = true; $('importBtn').scrollIntoView({ block: 'center' }); } }
     await Promise.all([refreshInfo(), refreshPage(), checkPermission(), refreshMore()]);
     render();
     api.storage.onChanged.addListener(async (c, area) => {

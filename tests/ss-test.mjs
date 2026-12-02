@@ -154,6 +154,10 @@ const n = await ctx.newPage(); await n.goto(url('www.youtube.test', '/watch?v=9'
 ok(await veiled(n, '#player-container-outer') === false, 'normal video: player visible');
 ok(!(await n.$eval('#comments', (e) => e.classList.contains('pss-fold'))), 'normal video: comments not folded');
 ok(await veiled(n, '#c2') === true, 'normal video: a GTA spoiler comment is still hidden');
+// 1.5.0: end screen of a finished video (review 22.11): the new grid tile and the "Up next" card are covered where they sit
+ok(await veiled(n, '#ew1') === true && await veiled(n, '#ew2') === false, 'end screen: GTA tile hidden, other tile shown (1.5.0)');
+ok(await veiled(n, '#upn') === true, 'end screen: "Up next" card with GTA hidden (1.5.0)');
+ok(await n.$eval('#ew1', (e) => { const r = e.getBoundingClientRect(); const p = document.getElementById('movie_player').getBoundingClientRect(); return getComputedStyle(e).position === 'absolute' && Math.round(r.left - p.left) === 330 && Math.round(r.top - p.top) === 200; }), 'end screen: a covered tile stays in its place (absolute kept, 1.5.0)');
 await setSettings({ comments: false }); await w.reload(); await wait(600);
 ok(!(await w.$eval('#comments', (e) => e.classList.contains('pss-fold'))), 'setting off: comments not folded');
 await setSettings({ comments: true });
@@ -299,8 +303,24 @@ ok(sh.length === 2 && sh[1].preset === 'frieren' && (await getSettings()).truste
 await ext.locator('#importFile').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('not json') }); await wait(300);
 ok((await ext.locator('#backupNote').textContent()).includes('not a Spoiler Blocker backup') && (await getSettings()).shields.length === 2, 'a broken file changes nothing');
 ok(!(await ext.locator('#permWarn').isVisible()), 'no permission warning when access is granted');
-ok(await ext.locator('#review').isVisible(), 'review card after 25 hidden');
-await ext.click('#reviewHide');
+await ext.evaluate(() => chrome.storage.local.set({ reviewShows: 0 })); await ext.reload(); await wait(400);   // earlier steps opened the window many times
+ok(await ext.locator('#review').isVisible(), 'review card after 15+ hidden (1.5.0)');
+ok((await ext.locator('#reviewMissed').getAttribute('href')).includes('missed%20spoiler') && !(await ext.locator('#reviewMissed').getAttribute('href')).includes('youtube'), 'review card: "report a missed spoiler" goes to a fixed form without page text (1.5.0)');
+// 1.5.0: shown in at most 2 openings of the window
+await ext.evaluate(() => chrome.storage.local.set({ reviewDone: false, reviewShows: 0 }));
+for (let i = 0; i < 2; i++) { await ext.reload(); await wait(400); }
+ok((await ext.evaluate(() => chrome.storage.local.get('reviewShows'))).reviewShows === 2, 'review card: each opening counts once (1.5.0)');
+await ext.reload(); await wait(400);
+ok(!(await ext.locator('#review').isVisible()), 'review card: not shown a third time (1.5.0)');
+// 1.5.0: "next up" — GTA VI is out, so the nearest big releases are offered in one click
+await setShields([GTA()]); await ext.reload(); await wait(400);
+const relayN = await ext.locator('#relayList .ss-relay-btn').count();
+ok(await ext.locator('#relay').isVisible() && relayN >= 1 && relayN <= 5, 'next up: shown when no list waits for a release, 1-5 releases (1.5.0)', relayN);
+const firstRelay = (await ext.locator('#relayList .ss-relay-name').first().textContent()).replace(/^\+ /, '');
+await ext.locator('#relayList .ss-relay-btn').first().click(); await wait(400);
+const shAfter = (await getSettings()).shields;
+ok(shAfter.length === 2 && shAfter[1].preset && !(await ext.locator('#relay').isVisible()), 'next up: one click adds the list, and the card goes once a list waits for a release (1.5.0)', [firstRelay, shAfter]);
+ok(await ext.locator('#copyReport2').isVisible(), 'problem report can be copied any time, from the footer (1.5.0)');
 ok(fs.readdirSync(path.join(EXT, '_locales')).length === 13, '13 languages packed');
 
 console.log('9. 1.2: TikTok and Instagram (free after allowing), media only in previews, video muted, smooth reveal');

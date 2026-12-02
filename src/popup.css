@@ -131,3 +131,13 @@ a { color: inherit; }
   .ss-switch input:checked + .ss-track::after { background: var(--on-signal); }
 }
 @media (prefers-reduced-motion: reduce) { .ss-track, .ss-track::after, .ss-adv > summary::before { transition: none; } }
+
+/* 1.5.0: "next up" releases, a more visible share card, the window opened in a tab (Firefox import) */
+.ss-relay-list { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s2); }
+.ss-relay-btn { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); width: 100%; text-align: left; }
+.ss-relay-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ss-relay-when { color: var(--muted); white-space: nowrap; font-size: 12px; }
+.ss-share-main { border-color: var(--signal, #F6D860); }
+body.ss-in-tab { width: auto; max-width: 480px; margin: 0 auto; }
+/* 1.5.0: Firefox for Android opens the window as a full page on a narrow screen */
+@media (max-width: 440px) { body { width: auto; } .ss-app { padding: var(--s3); } }

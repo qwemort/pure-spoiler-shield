@@ -20,9 +20,13 @@ ct = open(os.path.join(MAN, 'manifest.chrome.json'), encoding='utf-8').read(); f
 c, f = json.loads(ct), json.loads(ft); v = c['version']
 if f['version'] != v:
     ft = re.sub(r'"version"\s*:\s*"[^"]*"', '"version": "%s"' % v, ft, count=1); open(os.path.join(MAN, 'manifest.firefox.json'), 'w', encoding='utf-8').write(ft); f = json.loads(ft)
-if len(c['name']) > 75: fail('Chrome name > 75')
-if len(f['name']) > 45: fail('Firefox name > 45')
-if re.search(r'gta|grand theft|rockstar', c['name'], re.I): fail('trademark in the name (decided 31.10.2026: no game name in the title)')
+def names(m):   # 1.5.0: the name is localized (__MSG_extName__): check it in every language
+    k = re.match(r'^__MSG_(\w+)__$', m['name'])
+    if not k: return [m['name']]
+    return [json.load(open(os.path.join(SRC, '_locales', d, 'messages.json'), encoding='utf-8'))[k.group(1)]['message'] for d in sorted(os.listdir(os.path.join(SRC, '_locales')))]
+if any(len(n) > 75 for n in names(c)): fail('Chrome name > 75')
+if any(len(n) > 45 for n in names(f)): fail('Firefox name > 45')
+if any(re.search(r'gta|grand theft|rockstar', n, re.I) for n in names(c) + names(f)): fail('trademark in the name (decided 31.10.2026: no game name in the title)')
 for m, label in ((c, 'Chrome'), (f, 'Firefox')):
     if sorted(m['permissions']) != ['contextMenus', 'scripting', 'storage']: fail(label + ': permissions must be storage + scripting + contextMenus')
     if sorted(m['host_permissions']) != sorted(MAIN): fail(label + ': host_permissions changed (1.4: only the 4 main sites, no network address)')
@@ -56,4 +60,6 @@ for name, text in (('chrome', ct), ('firefox', ft)):
         for rel in files(): zf.write(os.path.join(SRC, rel), rel)
     d = os.path.join(OUT, name); shutil.rmtree(d, ignore_errors=True); shutil.copytree(SRC, d, ignore=lambda dd, ns: [n for n in ns if junk(n)])
     open(os.path.join(d, 'manifest.json'), 'w', encoding='utf-8').write(text)
+# 1.5.0: Edge Add-ons takes the Chrome package as it is (same manifest; the window sends Edge users to the Chrome Web Store until Edge has its own page)
+shutil.copyfile(os.path.join(OUT, 'release-chrome.zip'), os.path.join(OUT, 'release-edge.zip'))
 print(f"{c['short_name']} {v} - build OK ({len(files()) + 1} files)")

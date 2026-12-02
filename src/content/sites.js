@@ -24,7 +24,7 @@
       'ytd-compact-radio-renderer', 'ytd-radio-renderer', 'ytd-playlist-renderer', 'ytd-movie-renderer', 'ytd-notification-renderer',
       'ytd-post-renderer', 'ytd-backstage-post-renderer', 'ytd-comment-view-model', 'ytd-comment-renderer',
       'ytd-universal-watch-card-renderer', 'ytd-search-refinement-card-renderer', 'ytd-end-screen-video-renderer',
-      'a.ytp-videowall-still', 'a.ytp-ce-element', '.ytp-autonav-endscreen-upnext-container', 'ytm-video-with-context-renderer',
+      'a.ytp-videowall-still', 'a.ytp-modern-videowall-still', 'a.ytp-ce-element', '.ytp-autonav-endscreen-upnext-container', '.ytp-upnext', 'ytm-video-with-context-renderer',
       'ytm-compact-video-renderer', 'ytm-comment-renderer'
     ],
     reddit: [
@@ -84,6 +84,11 @@
     tiktok: ['[data-e2e="inbox-list"]', '[data-e2e="inbox-notifications"]', '[class*="InboxContainer"]', '[class*="DivInbox"]', '[data-e2e="nav-messages"]', '[class*="DivMessage"]'],
     instagram: ['a[href^="/direct/"]', '[aria-label*="Notifications" i]', '[aria-label*="Messages" i]', '[aria-label*="Direct" i]']
   };
+  // 1.5.0: blocks an item never grows into (a video page links to its own video several times; the comment list is below)
+  const STOP = {
+    youtube: [], reddit: [], x: [], google: [], generic: [], instagram: [],
+    tiktok: ['[data-e2e="comment-level-1"]', '[data-e2e="comment-level-2"]', '[data-e2e="search-comment-container"]', '[data-e2e="comment-list"]']
+  };
   function detect(host) {
     return /(^|\.)youtube\.(com|test)$/.test(host) || /(^|\.)youtube-nocookie\.com$/.test(host) ? 'youtube'
       : /(^|\.)reddit\.(com|test)$/.test(host) ? 'reddit'
@@ -92,5 +97,5 @@
             : /(^|\.)instagram\.(com|test)$/.test(host) ? 'instagram'
               : /(^|\.)google\.[a-z.]+$/.test(host) || /(^|\.)google\.test$/.test(host) ? 'google' : 'generic';
   }
-  g.SS_SITES = { detect, CARDS, GONE, COMMENTS, LINKS, KEEP, WATCH, SKIP_ZONE };
+  g.SS_SITES = { detect, CARDS, GONE, COMMENTS, LINKS, KEEP, WATCH, SKIP_ZONE, STOP };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

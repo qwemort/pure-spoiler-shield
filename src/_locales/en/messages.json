@@ -1,6 +1,6 @@
 {
  "extDesc": {
-  "message": "Blurs spoilers for games, shows, films and anime on video sites, social networks and search. Nothing leaves your browser."
+  "message": "Blocks GTA 6, game, series and anime spoilers on YouTube, Reddit and X. Free, nothing leaves your browser."
  },
  "tagline": {
   "message": "Waiting for GTA VI or a new season? Stay unspoiled."
@@ -106,9 +106,6 @@
  },
  "review_btn": {
   "message": "Leave a review"
- },
- "later_btn": {
-  "message": "Hide"
  },
  "report_btn": {
   "message": "Something wrong? Tell me"
@@ -457,5 +454,26 @@
  },
  "dodged_other": {
   "message": "spoilers dodged on this page"
+ },
+ "review_missed": {
+  "message": "Report a missed spoiler"
+ },
+ "relay_title": {
+  "message": "Next big releases"
+ },
+ "relay_today": {
+  "message": "today"
+ },
+ "relay_hint": {
+  "message": "Nothing you follow is waiting for a release now. Turn on the next one in one click."
+ },
+ "share_hint": {
+  "message": "Know someone who hates spoilers? Send them the link."
+ },
+ "extName": {
+  "message": "Spoiler Blocker — Pure Mute for Games, Shows & Anime"
+ },
+ "extNameShort": {
+  "message": "Spoiler Blocker — Pure Mute"
  }
 }

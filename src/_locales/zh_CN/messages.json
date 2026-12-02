@@ -1,6 +1,6 @@
 {
  "extDesc": {
-  "message": "在视频网站、社交网络和搜索中模糊游戏、剧集、电影和动漫的剧透。数据不会离开你的浏览器。"
+  "message": "在 YouTube、Reddit 和 X 上屏蔽 GTA 6、游戏、剧集和动漫的剧透。免费，数据不会离开你的浏览器。"
  },
  "tagline": {
   "message": "在等 GTA VI 或新一季？别被剧透。"
@@ -9,7 +9,7 @@
   "message": "开启或关闭保护"
  },
  "veil_label": {
-  "message": "Hidden by list: {0}\nClick to show"
+  "message": "已按列表隐藏：{0}\n点击显示"
  },
  "veil_confirm": {
   "message": "再点一次即可显示。\n可能会剧透剧情。"
@@ -100,9 +100,6 @@
  },
  "review_btn": {
   "message": "写评价"
- },
- "later_btn": {
-  "message": "隐藏"
  },
  "report_btn": {
   "message": "有问题？告诉我"
@@ -333,120 +330,141 @@
   "message": "总是隐藏这些作者"
  },
  "st_empty_title": {
-  "message": "Nothing to dodge here."
+  "message": "这里没有需要隐藏的内容。"
  },
  "st_empty_sub": {
-  "message": "Safe to scroll."
+  "message": "放心滚动吧。"
  },
  "week_line": {
-  "message": "This week: {0} · all time: {1}"
+  "message": "本周：{0} · 总计：{1}"
  },
  "share_title": {
-  "message": "Share"
+  "message": "分享"
  },
  "card_btn": {
-  "message": "Copy my week as a picture"
+  "message": "把本周记录复制为图片"
  },
  "card_copied": {
-  "message": "Picture copied. Paste it into a post."
+  "message": "图片已复制，粘贴到帖子里吧。"
  },
  "card_saved": {
-  "message": "Picture saved as a file."
+  "message": "图片已保存为文件。"
  },
  "card_title_release": {
-  "message": "{0} week: spoilers covered"
+  "message": "{0} 周：已遮住的剧透"
  },
  "card_title": {
-  "message": "spoilers covered this week"
+  "message": "本周已遮住的剧透"
  },
  "card_foot": {
-  "message": "free, 0 network requests"
+  "message": "免费，0 次网络请求"
  },
  "hero_armed": {
-  "message": "covered"
+  "message": "已遮住"
  },
  "hero_armed_label": {
-  "message": "One click arms it."
+  "message": "点一下即可就绪。"
  },
  "hero_armed_line": {
-  "message": "Click again to see how it works."
+  "message": "再点一下看看它如何工作。"
  },
  "hero_open": {
-  "message": "open"
+  "message": "已打开"
  },
  "all_time": {
-  "message": "all time"
+  "message": "总计"
  },
  "brand_name": {
-  "message": "Show the name “Shield” on the cover"
+  "message": "在遮罩上显示 “Shield” 名称"
  },
  "yt_check": {
-  "message": "Check on YouTube"
+  "message": "在 YouTube 上查看"
  },
  "yt_added": {
-  "message": "Added: {0}."
+  "message": "已添加：{0}。"
  },
  "sl_title": {
-  "message": "Share a spoiler without spoiling anyone"
+  "message": "分享剧透而不剧透任何人"
  },
  "sl_about_ph": {
-  "message": "What is it about? (shown openly)"
+  "message": "关于什么？（公开显示）"
  },
  "sl_text_ph": {
-  "message": "The spoiler"
+  "message": "剧透内容"
  },
  "sl_copy": {
-  "message": "Copy spoiler link"
+  "message": "复制剧透链接"
  },
  "sl_copied": {
-  "message": "Link copied. People see a blur and choose to open it."
+  "message": "链接已复制。对方会看到遮罩，自己决定是否打开。"
  },
  "sl_need": {
-  "message": "Write the spoiler first."
+  "message": "请先写下剧透内容。"
  },
  "sl_hint": {
-  "message": "The text sits inside the link, after the # sign. Nobody stores it; anyone with the link can read it."
+  "message": "文字在链接里，# 号之后。没有人保存它；拿到链接的人都能看到。"
  },
  "code_title": {
-  "message": "Share my lists as one line of text"
+  "message": "把我的列表分享为一行文字"
  },
  "code_copy": {
-  "message": "Copy my code"
+  "message": "复制我的代码"
  },
  "code_copied": {
-  "message": "Code copied."
+  "message": "代码已复制。"
  },
  "code_paste_ph": {
-  "message": "Paste a code from a friend"
+  "message": "粘贴朋友的代码"
  },
  "code_load": {
-  "message": "Add these lists"
+  "message": "添加这些列表"
  },
  "code_bad": {
-  "message": "This is not a Spoiler Blocker code."
+  "message": "这不是 Spoiler Blocker 代码。"
  },
  "code_done": {
-  "message": "Added: {0}."
+  "message": "已添加：{0}。"
  },
  "site_fail": {
-  "message": "This did not switch on. Reload the extension and try again."
+  "message": "没有开启。请重新加载扩展后再试。"
  },
  "code_have": {
-  "message": "You already have these lists."
+  "message": "你已经有这些列表了。"
  },
  "review_title_end": {
-  "message": "Your protection ended. Did it save you?"
+  "message": "你的保护已结束。帮到你了吗？"
  },
  "zero_net": {
-  "message": "Network requests: 0"
+  "message": "网络请求：0"
  },
  "source_link": {
-  "message": "Source code"
+  "message": "源代码"
  },
  "veil_label_own": {
-  "message": "Hidden by your title: {0}\nClick to show"
+  "message": "已按你的作品隐藏：{0}\n点击显示"
  },
  "dodged_other": {
-  "message": "spoilers dodged on this page"
+  "message": "条剧透已在此页避开"
+ },
+ "review_missed": {
+  "message": "报告漏掉的剧透"
+ },
+ "relay_title": {
+  "message": "即将上线"
+ },
+ "relay_today": {
+  "message": "今天"
+ },
+ "relay_hint": {
+  "message": "你的列表已没有待上线的作品。一键开启下一个。"
+ },
+ "share_hint": {
+  "message": "有讨厌剧透的朋友？把链接发给他。"
+ },
+ "extName": {
+  "message": "剧透屏蔽器 — Pure Mute：游戏、剧集和动漫"
+ },
+ "extNameShort": {
+  "message": "剧透屏蔽器 — Pure Mute"
  }
 }

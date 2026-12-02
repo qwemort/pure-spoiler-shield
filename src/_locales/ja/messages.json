@@ -1,6 +1,6 @@
 {
  "extDesc": {
-  "message": "動画サイト・SNS・検索で、ゲーム・ドラマ・映画・アニメのネタバレをぼかします。データはブラウザの外に出ません。"
+  "message": "YouTube・Reddit・XでGTA 6、ゲーム、ドラマ、アニメのネタバレをブロック。無料で、データはブラウザの外に出ません。"
  },
  "tagline": {
   "message": "GTA VI や新シーズンを待っている？ネタバレを避けよう。"
@@ -9,7 +9,7 @@
   "message": "保護のオン/オフ"
  },
  "veil_label": {
-  "message": "Hidden by list: {0}\nClick to show"
+  "message": "リストで非表示: {0}\nクリックで表示"
  },
  "veil_confirm": {
   "message": "もう一度クリックで表示。\nストーリーのネタバレかもしれません。"
@@ -100,9 +100,6 @@
  },
  "review_btn": {
   "message": "レビューを書く"
- },
- "later_btn": {
-  "message": "閉じる"
  },
  "report_btn": {
   "message": "問題がありますか？ご連絡ください"
@@ -333,120 +330,141 @@
   "message": "この投稿者は常に隠す"
  },
  "st_empty_title": {
-  "message": "Nothing to dodge here."
+  "message": "ここに隠すものはありません。"
  },
  "st_empty_sub": {
-  "message": "Safe to scroll."
+  "message": "安心してスクロールできます。"
  },
  "week_line": {
-  "message": "This week: {0} · all time: {1}"
+  "message": "今週: {0} · 合計: {1}"
  },
  "share_title": {
-  "message": "Share"
+  "message": "シェア"
  },
  "card_btn": {
-  "message": "Copy my week as a picture"
+  "message": "今週の記録を画像でコピー"
  },
  "card_copied": {
-  "message": "Picture copied. Paste it into a post."
+  "message": "画像をコピーしました。投稿に貼り付けてください。"
  },
  "card_saved": {
-  "message": "Picture saved as a file."
+  "message": "画像をファイルに保存しました。"
  },
  "card_title_release": {
-  "message": "{0} week: spoilers covered"
+  "message": "{0}の週: 隠したネタバレ"
  },
  "card_title": {
-  "message": "spoilers covered this week"
+  "message": "今週隠したネタバレ"
  },
  "card_foot": {
-  "message": "free, 0 network requests"
+  "message": "無料・ネットワーク通信 0"
  },
  "hero_armed": {
-  "message": "covered"
+  "message": "非表示"
  },
  "hero_armed_label": {
-  "message": "One click arms it."
+  "message": "1回クリックで準備完了。"
  },
  "hero_armed_line": {
-  "message": "Click again to see how it works."
+  "message": "もう一度クリックすると仕組みがわかります。"
  },
  "hero_open": {
-  "message": "open"
+  "message": "表示"
  },
  "all_time": {
-  "message": "all time"
+  "message": "合計"
  },
  "brand_name": {
-  "message": "Show the name “Shield” on the cover"
+  "message": "カバーに「Shield」の名前を表示"
  },
  "yt_check": {
-  "message": "Check on YouTube"
+  "message": "YouTubeで確認"
  },
  "yt_added": {
-  "message": "Added: {0}."
+  "message": "追加しました: {0}。"
  },
  "sl_title": {
-  "message": "Share a spoiler without spoiling anyone"
+  "message": "誰にもネタバレせずにネタバレを共有"
  },
  "sl_about_ph": {
-  "message": "What is it about? (shown openly)"
+  "message": "何についての話？（そのまま表示されます）"
  },
  "sl_text_ph": {
-  "message": "The spoiler"
+  "message": "ネタバレ本文"
  },
  "sl_copy": {
-  "message": "Copy spoiler link"
+  "message": "ネタバレリンクをコピー"
  },
  "sl_copied": {
-  "message": "Link copied. People see a blur and choose to open it."
+  "message": "リンクをコピーしました。相手にはカバーが表示され、開くかどうかを選べます。"
  },
  "sl_need": {
-  "message": "Write the spoiler first."
+  "message": "先にネタバレを書いてください。"
  },
  "sl_hint": {
-  "message": "The text sits inside the link, after the # sign. Nobody stores it; anyone with the link can read it."
+  "message": "本文はリンクの中、# の後ろにあります。どこにも保存されませんが、リンクを持つ人は誰でも読めます。"
  },
  "code_title": {
-  "message": "Share my lists as one line of text"
+  "message": "リストを1行のテキストで共有"
  },
  "code_copy": {
-  "message": "Copy my code"
+  "message": "コードをコピー"
  },
  "code_copied": {
-  "message": "Code copied."
+  "message": "コードをコピーしました。"
  },
  "code_paste_ph": {
-  "message": "Paste a code from a friend"
+  "message": "友だちのコードを貼り付け"
  },
  "code_load": {
-  "message": "Add these lists"
+  "message": "このリストを追加"
  },
  "code_bad": {
-  "message": "This is not a Spoiler Blocker code."
+  "message": "Spoiler Blocker のコードではありません。"
  },
  "code_done": {
-  "message": "Added: {0}."
+  "message": "追加しました: {0}。"
  },
  "site_fail": {
-  "message": "This did not switch on. Reload the extension and try again."
+  "message": "オンになりませんでした。拡張機能を再読み込みしてもう一度お試しください。"
  },
  "code_have": {
-  "message": "You already have these lists."
+  "message": "これらのリストはすでにあります。"
  },
  "review_title_end": {
-  "message": "Your protection ended. Did it save you?"
+  "message": "保護期間が終わりました。役に立ちましたか？"
  },
  "zero_net": {
-  "message": "Network requests: 0"
+  "message": "ネットワーク通信: 0"
  },
  "source_link": {
-  "message": "Source code"
+  "message": "ソースコード"
  },
  "veil_label_own": {
-  "message": "Hidden by your title: {0}\nClick to show"
+  "message": "あなたの作品で非表示: {0}\nクリックで表示"
  },
  "dodged_other": {
-  "message": "spoilers dodged on this page"
+  "message": "件のネタバレをこのページで回避"
+ },
+ "review_missed": {
+  "message": "見逃したネタバレを報告"
+ },
+ "relay_title": {
+  "message": "もうすぐ公開"
+ },
+ "relay_today": {
+  "message": "今日"
+ },
+ "relay_hint": {
+  "message": "今のリストに公開待ちの作品はありません。次の作品をワンクリックでオンに。"
+ },
+ "share_hint": {
+  "message": "ネタバレが苦手な友だちにリンクを送ろう。"
+ },
+ "extName": {
+  "message": "ネタバレブロッカー — Pure Mute（ゲーム・ドラマ・アニメ）"
+ },
+ "extNameShort": {
+  "message": "ネタバレブロッカー — Pure Mute"
  }
 }

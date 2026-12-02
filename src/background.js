@@ -118,9 +118,9 @@ api.permissions.onRemoved.addListener(() => { syncEverywhere(); syncMore(); });
 api.storage.onChanged.addListener((c, area) => { if (area === 'local' && ((c.settings && (c.settings.newValue || {}).everywhere !== (c.settings.oldValue || {}).everywhere))) syncEverywhere(); });
 
 async function info() {
-  const [granted, { stats }] = await Promise.all([hasEverywhere(), api.storage.local.get('stats')]);
+  const [granted, { stats, installedAt }] = await Promise.all([hasEverywhere(), api.storage.local.get(['stats', 'installedAt'])]);
   const wk = weekKey(); const w = stats && stats.week;
-  return { ok: true, everywhereGranted: granted, total: (stats && stats.total) || 0, week: w && w.k === wk ? w.n : 0 };
+  return { ok: true, everywhereGranted: granted, total: (stats && stats.total) || 0, week: w && w.k === wk ? w.n : 0, installedAt: installedAt || 0 };
 }
 
 /* ---------------- messages ---------------- */
@@ -201,8 +201,14 @@ api.runtime.onInstalled.addListener(async (d) => {
   if (updated && merged.protectUntil && Date.now() > Date.parse(merged.protectUntil + 'T23:59:59')) merged.protectUntil = '';
   await api.storage.local.set({ settings: merged });
   if (d.reason === 'install' && !settings) api.tabs.create({ url: api.runtime.getURL('welcome.html') }).catch(() => {});   // the greeting is for a first install only, never again on an update
+  // 1.5.0: the day of the first install, kept on this device only (shown in the copied problem report as "days since install")
+  // (an update from 1.4 has no real install day: it stays unknown and the report says "?")
+  if (d.reason === 'install' && !settings) await api.storage.local.set({ installedAt: Date.now() });
   dropOldLicense();
   syncEverywhere();
   syncMore();
 });
+/* 1.5.0: after removal the browser opens a static page that asks why — the address carries no data at all (no id, no version). */
+const BYE = 'https://mutespoilers.com/bye/';
+try { if (api.runtime.setUninstallURL) api.runtime.setUninstallURL(BYE).catch(() => {}); } catch (e) { /* ignore */ }
 api.runtime.onStartup.addListener(() => { makeMenu(); dropOldLicense(); syncEverywhere(); syncMore(); });

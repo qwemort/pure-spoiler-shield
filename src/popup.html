@@ -52,6 +52,22 @@
     </div>
   </section>
 
+  <section class="ss-card ss-relay" id="relay" hidden>
+    <div class="ss-label" data-i18n="relay_title"></div>
+    <div class="ss-hint" data-i18n="relay_hint"></div>
+    <div id="relayList" class="ss-relay-list"></div>
+  </section>
+
+  <section class="ss-card ss-share-main" id="shareBox">
+    <div class="ss-label" data-i18n="share_title"></div>
+    <div class="ss-hint" data-i18n="share_hint"></div>
+    <div class="ss-row2">
+      <button class="ss-btn ss-btn-small ss-btn-main" id="shareBtn" data-i18n="share_btn"></button>
+      <button class="ss-btn ss-btn-small" id="cardBtn" data-i18n="card_btn"></button>
+    </div>
+    <div class="ss-hint" id="shareNote" hidden></div>
+  </section>
+
   <section class="ss-card ss-row-card" id="moreBox">
     <div class="ss-grow">
       <div class="ss-label" data-i18n="more_sites_title"></div>
@@ -59,15 +75,6 @@
       <div class="ss-hint" id="moreNote" hidden></div>
     </div>
     <button class="ss-btn ss-btn-main ss-btn-small" id="moreBtn" data-i18n="more_sites_btn"></button>
-  </section>
-
-  <section class="ss-card" id="shareBox">
-    <div class="ss-label" data-i18n="share_title"></div>
-    <div class="ss-row2">
-      <button class="ss-btn ss-btn-small" id="shareBtn" data-i18n="share_btn"></button>
-      <button class="ss-btn ss-btn-small" id="cardBtn" data-i18n="card_btn"></button>
-    </div>
-    <div class="ss-hint" id="shareNote" hidden></div>
   </section>
 
   <details class="ss-adv" id="adv">
@@ -120,14 +127,14 @@
     <div class="ss-hint" data-i18n="review_text"></div>
     <div class="ss-row2">
       <a class="ss-btn ss-btn-small ss-btn-main" id="reviewBtn" target="_blank" rel="noopener noreferrer" data-i18n="review_btn"></a>
-      <button class="ss-btn ss-btn-small ss-btn-ghost" id="reviewHide" data-i18n="later_btn"></button>
+      <a class="ss-btn ss-btn-small ss-btn-ghost" id="reviewMissed" target="_blank" rel="noopener noreferrer" data-i18n="review_missed"></a>
     </div>
   </section>
 
   <footer class="ss-foot">
     <div data-i18n="privacy_line"></div>
     <div class="ss-zero"><span data-i18n="zero_net"></span> · <a id="srcLink" target="_blank" rel="noopener noreferrer" href="https://github.com/qwemort/pure-spoiler-shield" data-i18n="source_link"></a></div>
-    <div class="ss-links"><a id="reviewLink" target="_blank" rel="noopener noreferrer" data-i18n="review_btn"></a><a id="mailLink" target="_blank" rel="noopener noreferrer" data-i18n="report_btn"></a></div>
+    <div class="ss-links"><a id="reviewLink" target="_blank" rel="noopener noreferrer" data-i18n="review_btn"></a><a id="mailLink" target="_blank" rel="noopener noreferrer" data-i18n="report_btn"></a><button class="ss-link" id="copyReport2" data-i18n="copy_report"></button></div>
     <div class="ss-legal" data-i18n="not_affiliated"></div>
   </footer>
 </main>

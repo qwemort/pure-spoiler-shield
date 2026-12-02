@@ -7,8 +7,10 @@
      and drop-downs are drawn above it (before, veils were drawn over Google's suggestion box and TikTok's menu).
    Own colours and font on every site (the plate must read on any page background). */
 :root { --pss-cover: #3A3E45; --pss-on-cover: #F4F5F3; --pss-signal: #F6D860; --pss-on-signal: #2A2D32; --pss-line: rgba(244, 245, 243, .22); --pss-cover-video: #2E3138; }
-.pss-veil, .pss-fading { position: relative !important; isolation: isolate !important; }
-.pss-veil.pss-static { position: relative !important; }
+/* 1.5.0: a block the site already places itself (end-screen tiles of the YouTube player are absolute) keeps its own
+   position — forcing relative pushed it out of its spot and out of the player's visible box, so it stayed uncovered. */
+.pss-veil, .pss-fading { isolation: isolate !important; }
+.pss-veil:not(.pss-pos), .pss-fading:not(.pss-pos) { position: relative !important; }
 .pss-veil::after, .pss-fading::after {
   content: attr(data-pss-label);
   position: absolute; inset: 0; z-index: 2147483000;

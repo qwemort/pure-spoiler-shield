@@ -1,6 +1,6 @@
 {
  "extDesc": {
-  "message": "Desfoca spoilers de jogos, séries, filmes e anime em sites de vídeo, redes sociais e buscas. Nada sai do seu navegador."
+  "message": "Bloqueia spoilers de GTA 6, jogos, séries e anime no YouTube, Reddit e X. Grátis, nada sai do seu navegador."
  },
  "tagline": {
   "message": "Esperando GTA VI ou uma nova temporada? Fique sem spoilers."
@@ -9,7 +9,7 @@
   "message": "Proteção ligada ou desligada"
  },
  "veil_label": {
-  "message": "Hidden by list: {0}\nClick to show"
+  "message": "Oculto pela lista: {0}\nClique para ver"
  },
  "veil_confirm": {
   "message": "Clique de novo para mostrar.\nPode estragar a história."
@@ -106,9 +106,6 @@
  },
  "review_btn": {
   "message": "Deixar uma avaliação"
- },
- "later_btn": {
-  "message": "Ocultar"
  },
  "report_btn": {
   "message": "Algo errado? Me escreva"
@@ -339,123 +336,144 @@
   "message": "Sempre ocultar estes autores"
  },
  "st_empty_title": {
-  "message": "Nothing to dodge here."
+  "message": "Nada para esconder aqui."
  },
  "st_empty_sub": {
-  "message": "Safe to scroll."
+  "message": "Pode rolar tranquilo."
  },
  "week_line": {
-  "message": "This week: {0} · all time: {1}"
+  "message": "Esta semana: {0} · no total: {1}"
  },
  "share_title": {
-  "message": "Share"
+  "message": "Compartilhar"
  },
  "card_btn": {
-  "message": "Copy my week as a picture"
+  "message": "Copiar minha semana como imagem"
  },
  "card_copied": {
-  "message": "Picture copied. Paste it into a post."
+  "message": "Imagem copiada. Cole em um post."
  },
  "card_saved": {
-  "message": "Picture saved as a file."
+  "message": "Imagem salva como arquivo."
  },
  "card_title_release": {
-  "message": "{0} week: spoilers covered"
+  "message": "Semana de {0}: spoilers cobertos"
  },
  "card_title": {
-  "message": "spoilers covered this week"
+  "message": "spoilers cobertos esta semana"
  },
  "card_foot": {
-  "message": "free, 0 network requests"
+  "message": "grátis, 0 requisições de rede"
  },
  "hero_armed": {
-  "message": "covered"
+  "message": "coberto"
  },
  "hero_armed_label": {
-  "message": "One click arms it."
+  "message": "Um clique arma."
  },
  "hero_armed_line": {
-  "message": "Click again to see how it works."
+  "message": "Clique de novo para ver como funciona."
  },
  "hero_open": {
-  "message": "open"
+  "message": "aberto"
  },
  "all_time": {
-  "message": "all time"
+  "message": "no total"
  },
  "brand_name": {
-  "message": "Show the name “Shield” on the cover"
+  "message": "Mostrar o nome “Shield” na capa"
  },
  "yt_check": {
-  "message": "Check on YouTube"
+  "message": "Ver no YouTube"
  },
  "yt_added": {
-  "message": "Added: {0}."
+  "message": "Adicionado: {0}."
  },
  "sl_title": {
-  "message": "Share a spoiler without spoiling anyone"
+  "message": "Compartilhe um spoiler sem estragar a surpresa de ninguém"
  },
  "sl_about_ph": {
-  "message": "What is it about? (shown openly)"
+  "message": "Sobre o que é? (aparece aberto)"
  },
  "sl_text_ph": {
-  "message": "The spoiler"
+  "message": "O spoiler"
  },
  "sl_copy": {
-  "message": "Copy spoiler link"
+  "message": "Copiar link com spoiler"
  },
  "sl_copied": {
-  "message": "Link copied. People see a blur and choose to open it."
+  "message": "Link copiado. As pessoas veem uma capa e escolhem abrir."
  },
  "sl_need": {
-  "message": "Write the spoiler first."
+  "message": "Escreva o spoiler primeiro."
  },
  "sl_hint": {
-  "message": "The text sits inside the link, after the # sign. Nobody stores it; anyone with the link can read it."
+  "message": "O texto fica dentro do link, depois do sinal #. Ninguém guarda; quem tiver o link pode ler."
  },
  "code_title": {
-  "message": "Share my lists as one line of text"
+  "message": "Compartilhar minhas listas em uma linha de texto"
  },
  "code_copy": {
-  "message": "Copy my code"
+  "message": "Copiar meu código"
  },
  "code_copied": {
-  "message": "Code copied."
+  "message": "Código copiado."
  },
  "code_paste_ph": {
-  "message": "Paste a code from a friend"
+  "message": "Cole o código de um amigo"
  },
  "code_load": {
-  "message": "Add these lists"
+  "message": "Adicionar estas listas"
  },
  "code_bad": {
-  "message": "This is not a Spoiler Blocker code."
+  "message": "Isto não é um código do Spoiler Blocker."
  },
  "code_done": {
-  "message": "Added: {0}."
+  "message": "Adicionado: {0}."
  },
  "site_fail": {
-  "message": "This did not switch on. Reload the extension and try again."
+  "message": "Não ativou. Recarregue a extensão e tente de novo."
  },
  "code_have": {
-  "message": "You already have these lists."
+  "message": "Você já tem estas listas."
  },
  "review_title_end": {
-  "message": "Your protection ended. Did it save you?"
+  "message": "Sua proteção terminou. Ela te salvou?"
  },
  "zero_net": {
-  "message": "Network requests: 0"
+  "message": "Requisições de rede: 0"
  },
  "source_link": {
-  "message": "Source code"
+  "message": "Código-fonte"
  },
  "veil_label_own": {
-  "message": "Hidden by your title: {0}\nClick to show"
+  "message": "Oculto pelo seu título: {0}\nClique para ver"
  },
  "dodged_one": {
-  "message": "spoiler dodged on this page"
+  "message": "spoiler evitado nesta página"
  },
  "dodged_other": {
-  "message": "spoilers dodged on this page"
+  "message": "spoilers evitados nesta página"
+ },
+ "review_missed": {
+  "message": "Avisar de um spoiler que passou"
+ },
+ "relay_title": {
+  "message": "Próximos lançamentos"
+ },
+ "relay_today": {
+  "message": "hoje"
+ },
+ "relay_hint": {
+  "message": "Suas listas não esperam mais nenhum lançamento. Ative o próximo com um clique."
+ },
+ "share_hint": {
+  "message": "Conhece alguém que odeia spoilers? Mande o link."
+ },
+ "extName": {
+  "message": "Bloqueador de spoilers — Pure Mute para jogos, séries e animes"
+ },
+ "extNameShort": {
+  "message": "Bloqueador de spoilers — Pure Mute"
  }
 }

@@ -1907,6 +1907,9 @@ for _lang, _upd in V12.items():
 
 import locales_140
 locales_140.apply(L, PLURALS, PLURAL_BASES)
+import locales_150, locales_150_tr
+locales_150_tr.apply(L)
+locales_150.apply(L)
 
 def used_keys():
     keys = set()
@@ -1947,6 +1950,8 @@ def main():
             if sorted(set(re.findall(r'\{\d+\}', v))) != sorted(set(re.findall(r'\{\d+\}', ref))) and not (base in PLURAL_BASES):
                 errors.append(f'{lang}.{k}: placeholders differ')
         if len(d.get('extDesc', '')) > 132: errors.append(f'{lang}: extDesc {len(d["extDesc"])} > 132')
+        if d.get('extDesc') != locales_150.DESC[lang]: errors.append(f'{lang}: extDesc is not the one from locales_150.DESC (an older block overrode it)')
+        if len(d.get('extName', '')) > 75 or len(d.get('extNameShort', '')) > 45: errors.append(f'{lang}: name too long (Chrome 75 / Firefox 45)')
     if errors: print('\n'.join(errors)); sys.exit(1)
     for lang, d in L.items():
         out = os.path.join(SRC, '_locales', lang); os.makedirs(out, exist_ok=True)

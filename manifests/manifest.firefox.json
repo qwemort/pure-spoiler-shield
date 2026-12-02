@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Pure Spoiler Blocker",
+  "name": "__MSG_extNameShort__",
   "short_name": "Spoiler Blocker",
   "default_locale": "en",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "__MSG_extDesc__",
   "icons": {
     "16": "icons/icon16.png",
@@ -70,6 +70,9 @@
           "none"
         ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   }
 }

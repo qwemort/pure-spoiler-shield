@@ -1,6 +1,6 @@
 {
  "extDesc": {
-  "message": "Rozmywa spoilery gier, seriali, filmów i anime w serwisach wideo, sieciach społecznościowych i wyszukiwarce. Wszystko u ciebie."
+  "message": "Blokuje spoilery z GTA 6, gier, seriali i anime na YouTube, Reddit i X. Za darmo, wszystko zostaje u ciebie."
  },
  "tagline": {
   "message": "Czekasz na GTA VI albo nowy sezon? Nie daj się zaspoilerować."
@@ -118,9 +118,6 @@
  },
  "review_btn": {
   "message": "Wystaw opinię"
- },
- "later_btn": {
-  "message": "Ukryj"
  },
  "report_btn": {
   "message": "Coś nie tak? Napisz do mnie"
@@ -475,5 +472,26 @@
  },
  "dodged_other": {
   "message": "spoilera zasłoniętego na tej stronie"
+ },
+ "review_missed": {
+  "message": "Zgłoś przepuszczony spoiler"
+ },
+ "relay_title": {
+  "message": "Wkrótce premiery"
+ },
+ "relay_today": {
+  "message": "dziś"
+ },
+ "relay_hint": {
+  "message": "Twoje listy nie czekają już na premierę. Włącz następną jednym kliknięciem."
+ },
+ "share_hint": {
+  "message": "Znasz kogoś, kto nie znosi spoilerów? Wyślij mu link."
+ },
+ "extName": {
+  "message": "Bloker spoilerów — Pure Mute do gier, seriali i anime"
+ },
+ "extNameShort": {
+  "message": "Bloker spoilerów — Pure Mute"
  }
 }
