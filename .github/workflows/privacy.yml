@@ -22,4 +22,5 @@ jobs:
           git add PRIVACY-REPORT.md badges
           git diff --cached --quiet && exit 0
           git commit -m "privacy report: $(date -u +%F)"
+          git pull --rebase -q origin main   # 03.12: робот тестов пишет бейдж одновременно, без этого push отклоняется
           git push
