@@ -466,5 +466,8 @@
  },
  "extNameShort": {
   "message": "스포일러 차단기 — Pure Mute"
+ },
+ "support_link": {
+  "message": "☕ 후원하기"
  }
 }

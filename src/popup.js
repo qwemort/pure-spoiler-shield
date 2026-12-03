@@ -11,7 +11,7 @@
   const EVERYWHERE = { origins: ['<all_urls>'] };
   const ua = navigator.userAgent;
   const IS_FF = /\bFirefox\//.test(ua); 
-  const FIREFOX_SLUG = 'pure-spoiler-shield';
+  const FIREFOX_SLUG = 'pure-mute';   // 1.5.1: AMO address changed with 1.5.0 (the old one is 404)
   const SPOILER_LINK = 'https://mutespoilers.com/s/';
   const ISSUES = 'https://github.com/qwemort/pure-spoiler-shield/issues/new';
   const REVIEW_AFTER = 15;   // 1.5.0: spoilers hidden before the review card (the "it worked" moment)
@@ -566,6 +566,7 @@
   }
 
   async function start() {
+    if (/Android/i.test(navigator.userAgent)) document.body.classList.add('ss-mobile');   // 1.5.1: narrow layout only on a phone, not by window width; first, before any await
     SS.applyI18n(document);
     document.documentElement.lang = (lang() || 'en').split('-')[0];
     const r = await api.storage.local.get({ settings: {} });

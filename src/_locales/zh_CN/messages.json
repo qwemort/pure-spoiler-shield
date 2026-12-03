@@ -466,5 +466,8 @@
  },
  "extNameShort": {
   "message": "剧透屏蔽器 — Pure Mute"
+ },
+ "support_link": {
+  "message": "☕ 支持"
  }
 }

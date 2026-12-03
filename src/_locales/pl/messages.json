@@ -493,5 +493,8 @@
  },
  "extNameShort": {
   "message": "Bloker spoilerów — Pure Mute"
+ },
+ "support_link": {
+  "message": "☕ Wesprzyj"
  }
 }

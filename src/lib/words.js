@@ -336,6 +336,11 @@
     { id: 'reincarnated-sword-2', label: 'Reincarnated as a Sword', kind: 'anime', game: ['reincarnated as a sword', 'tensei shitara ken deshita', 'tensei shitara ken', 'tenken anime', 'reincarnated as a sword season 2', 'перерождение в меч', 'переродился мечом', '転生したら剣でした'], unique: ['fran and teacher', 'black cat beastman fran'], common: ['fran', 'shishou'] },
     { id: 'blue-box', label: 'Blue Box', kind: 'anime', game: ['blue box anime', 'blue box season', 'blue box manga', 'blue box s2', 'blue box 2nd season', 'ao no hako', 'アオのハコ', '블루 박스 애니'], unique: ['taiki inomata', 'chinatsu kano', 'hina chono', 'inomata taiki', 'kano chinatsu', 'chono hina'], common: ['taiki', 'chinatsu', 'hina', 'inomata'] },
     { id: 'firefly-wedding', label: 'Firefly Wedding', kind: 'anime', game: ['firefly wedding anime', 'firefly wedding movie', 'firefly wedding film', 'hotaru no yomeiri', 'ホタルの嫁入り'], unique: ['satoko kirigaya', 'shinpei goto', 'kentaro ogawa'], common: ['satoko', 'shinpei', 'mitsueda'] },
+    // 1.5.1: three titles from mutespoilers.com (63 lists). Before release — only names of the title, no characters (they can be spoilers themselves).
+    // Ordinary-phrase titles only with movie/film: no '<title> ending/final' (they hide plain text in spoilers mode), no bare CJK phrase.
+    { id: 'la-bola-negra', label: 'La bola negra', kind: 'movie', game: ['la bola negra movie', 'la bola negra film', 'la bola negra pelicula', 'la bola negra trailer', 'чёрный шар фильм', 'черный шар фильм', 'чорна куля фільм', 'czarna kula film'], unique: [], common: [] },
+    { id: 'neuromancer', label: 'Neuromancer', kind: 'show', game: ['neuromancer', 'neuromancer series', 'neuromancer apple tv', 'нейромант', 'нейромант сериал', 'ニューロマンサー', '神經喚術士', '神经漫游者'], unique: [], common: [] },
+    { id: 'you-can-see-everything', label: 'You Can See Everything', kind: 'movie', game: ['you can see everything movie', 'you can see everything film', 'you can see everything trailer', 'увидеть всё фильм', 'увидеть все фильм', 'ти можеш побачити все фільм', 'zobaczysz wszystko film', 'puedes verlo todo pelicula', 'tudo pode ser visto filme', 'her şey ortada film'], unique: [], common: [] },
   ];
   SS.LIBRARY = LIB.map((x) => ({ id: x.id, label: x.label, kind: x.kind, free: true }));
   const compiled = {};

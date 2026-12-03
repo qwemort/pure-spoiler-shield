@@ -493,5 +493,8 @@
  },
  "extNameShort": {
   "message": "Блокувальник спойлерів — Pure Mute"
+ },
+ "support_link": {
+  "message": "☕ Підтримати"
  }
 }

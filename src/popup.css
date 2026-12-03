@@ -139,5 +139,12 @@ a { color: inherit; }
 .ss-relay-when { color: var(--muted); white-space: nowrap; font-size: 12px; }
 .ss-share-main { border-color: var(--signal, #F6D860); }
 body.ss-in-tab { width: auto; max-width: 480px; margin: 0 auto; }
-/* 1.5.0: Firefox for Android opens the window as a full page on a narrow screen */
-@media (max-width: 440px) { body { width: auto; } .ss-app { padding: var(--s3); } }
+/* 1.5.1: the small window keeps one width. Before, a narrow-screen rule made the width follow the content:
+   Firefox and Chrome measure the window narrow first, so every click re-measured it and the window jumped left/right.
+   The scrollbar place is always reserved, so a scrollbar appearing (window taller than 600 px) no longer changes the width. */
+html { scrollbar-gutter: stable; overflow-y: auto; }
+/* Firefox for Android opens the window as a full page on a narrow screen (class set by popup.js) */
+body.ss-mobile { width: auto; }
+body.ss-mobile .ss-app { padding: var(--s3); }
+body.ss-in-tab, body.ss-mobile { min-width: 0; }
+html:has(body.ss-mobile) { scrollbar-gutter: auto; }

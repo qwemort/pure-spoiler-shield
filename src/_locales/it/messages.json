@@ -475,5 +475,8 @@
  },
  "extNameShort": {
   "message": "Blocca spoiler — Pure Mute"
+ },
+ "support_link": {
+  "message": "☕ Sostieni"
  }
 }

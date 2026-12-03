@@ -1910,6 +1910,10 @@ locales_140.apply(L, PLURALS, PLURAL_BASES)
 import locales_150, locales_150_tr
 locales_150_tr.apply(L)
 locales_150.apply(L)
+# 1.5.1: «☕ Support» — Buy Me a Coffee (Anton 01.12). A plain link, nothing is sent; free stays free.
+SUPPORT_151 = {'en': '☕ Support', 'ru': '☕ Поддержать', 'uk': '☕ Підтримати', 'pl': '☕ Wesprzyj', 'de': '☕ Unterstützen', 'fr': '☕ Soutenir',
+               'es': '☕ Apoyar', 'pt_BR': '☕ Apoiar', 'it': '☕ Sostieni', 'tr': '☕ Destekle', 'ja': '☕ 応援する', 'ko': '☕ 후원하기', 'zh_CN': '☕ 支持'}
+for _lang, _d in L.items(): _d['support_link'] = SUPPORT_151.get(_lang, SUPPORT_151['en'])
 
 def used_keys():
     keys = set()

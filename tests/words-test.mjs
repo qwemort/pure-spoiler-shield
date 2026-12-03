@@ -148,7 +148,7 @@ ok(SS.normalize("GTA-6's ÉNDING!!!") === ' gta 6 s ending ', 'normalize (1.2: p
 {
   const jj = (id, t, mode = 'spoilers') => SS.judge(SS.normalize(t), SS.preset(id), mode, false, null);
   const NEW = ['detective-conan', 'the-institute', 'exiled-heavy-knight', 'gilded-age', 'overgeared', 'reincarnated-sword-2', 'blue-box', 'firefly-wedding'];
-  ok(SS.LIBRARY.length === 60, '1.4.0 library has 60 lists', SS.LIBRARY.length);
+  ok(SS.LIBRARY.length >= 60, '1.4.0 library has 60+ lists', SS.LIBRARY.length);
   ok(NEW.every((id) => SS.LIBRARY.some((x) => x.id === id)), '1.4.0 all eight new lists exist');
   const ordinary = ['the institute of technology opens a new campus', 'a gilded age of cheap flights', 'blue box of chocolates on the table', 'conan o brien interview tonight',
     'my teacher gave a sword to fran at the museum', 'grid layout in css', 'heavy knight chess opening tutorial', 'the firefly flew into the wedding tent',
@@ -162,5 +162,21 @@ ok(SS.normalize("GTA-6's ÉNDING!!!") === ' gta 6 s ending ', 'normalize (1.2: p
     ['gilded-age', 'The Gilded Age HBO season 4'], ['overgeared', 'Overgeared anime episode 3'], ['reincarnated-sword-2', 'Reincarnated as a Sword season 2 episode 9'],
     ['blue-box', 'Blue Box season 2 Taiki Inomata'], ['firefly-wedding', 'Firefly Wedding anime episode 5']];
   for (const [id, t] of hit) ok(jj(id, t, 'everything') !== '', '1.4.0 ' + id + ' catches its own title: ' + t, jj(id, t, 'everything'));
+}
+// ---------------- 1.5.1: three lists from the site (63 in total) ----------------
+{
+  const jj = (id, t, mode = 'spoilers') => SS.judge(SS.normalize(t), SS.preset(id), mode, false, null);
+  ok(SS.LIBRARY.length === 63, '1.5.1 library has 63 lists', SS.LIBRARY.length);
+  const ordinary = ['la bola negra es la ultima en el billar', 'you can see everything from the top of the tower', 'чёрный шар в бильярде', 'you can see everything in this photo',
+    'gta 6 trailer', 'weather in warsaw tomorrow', 'zobaczysz wszystko jutro', '你能看見一切都很清楚', 'you can see everything 2026 has to offer'];
+  const plainSpoil = ['you can see everything ending up in the trash', 'la bola negra final de la partida'];
+  for (const t of plainSpoil) ok(['la-bola-negra', 'you-can-see-everything'].every((id) => jj(id, t) === ''), '1.5.1 spoilers mode: ordinary phrase stays: ' + t);
+  for (const id of ['la-bola-negra', 'neuromancer', 'you-can-see-everything']) {
+    const bad = ordinary.filter((t) => !t.includes('gta') && jj(id, t, 'everything') !== '');
+    ok(bad.length === 0, '1.5.1 ' + id + ' does not catch ordinary phrases', bad);
+  }
+  const hit = [['la-bola-negra', 'La bola negra movie trailer'], ['neuromancer', 'Neuromancer Apple TV first look'], ['you-can-see-everything', 'You Can See Everything film review']];
+  for (const [id, t] of hit) ok(jj(id, t, 'everything') !== '', '1.5.1 ' + id + ' catches its own title: ' + t, jj(id, t, 'everything'));
+  ok(jj('you-can-see-everything', 'You Can See Everything movie ending explained') !== '', '1.5.1 you-can-see-everything spoilers mode catches the ending');
 }
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
