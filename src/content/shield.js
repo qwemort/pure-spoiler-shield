@@ -34,6 +34,8 @@
   const linkSel = (P.LINKS[SITE] || []).join(',');
   const keepSel = (P.KEEP[SITE] || []).join(',');
   const stopSel = ((P.STOP && P.STOP[SITE]) || []).join(',');
+  const thumbSel = (P.THUMBS[SITE] || []).join(',');
+  const ownSel = (P.OWN[SITE] || []).join(',');
   const PLAYER_TILE = SITE === 'youtube' ? '.html5-video-player *, #movie_player *' : '';   // blocks the player places itself
   const skipSel = (P.SKIP_ZONE[SITE] || []).join(',');
   const WATCH = P.WATCH[SITE] || null;
@@ -207,10 +209,24 @@
   // browser to lay out the page again — on a long feed that was the slow part). 1.2: and again when a veiled
   // block changes size (ResizeObserver) — the label was cut when a card grew after it was covered.
   const toMeasure = new Set(); let measureQueued = false;
+  // 1.5.2: does the label itself fit? Widths differ a lot between languages and titles, so they are measured.
+  const ruler = document.createElement('canvas').getContext('2d');
+  function textWidth(s, px) {
+    if (!ruler) return s.length * px * 0.6;
+    ruler.font = '600 ' + px + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    return ruler.measureText(s).width;
+  }
   function sizeClasses(x, w, h) {
     x.classList.toggle('pss-small', h > 0 && h < 70);
+    const label = x.dataset.pssLabel || '';
+    const lines = label.split('\n');
+    const low = h > 0 && h < 48;
+    // low block: the two lines as they are (from 38px) → else the whole label on ONE line → else only the shield "S"
+    const two = low && h >= 38 && w >= 150 && lines.every((s) => textWidth(s, 12) + 18 <= w);
+    const line = low && !two && h >= 16 && w > 0 && textWidth(lines.join(' '), 11) + 18 <= w;
+    x.classList.toggle('pss-line', line);
     // too small for the words: only the blur and a small shield (1.1 — the cut-off "Click to sh…")
-    x.classList.toggle('pss-tiny', (h > 0 && h < 48) || (w > 0 && w < 150));
+    x.classList.toggle('pss-tiny', !line && !two && (low || (w > 0 && w < 150)));
   }
   const resizer = typeof ResizeObserver === 'function' ? new ResizeObserver((list) => {
     for (const e of list) { const r = e.contentRect; if (e.target.classList.contains('pss-veil')) sizeClasses(e.target, r.width, r.height); }
@@ -249,7 +265,7 @@
     if (el.classList.contains('pss-removed')) { el.classList.remove('pss-gone', 'pss-removed'); veiled.delete(el); }
     if (!el.classList.contains('pss-veil')) return;
     const done = () => {
-      el.classList.remove('pss-veil', 'pss-small', 'pss-tiny', 'pss-armed', 'pss-pos');
+      el.classList.remove('pss-veil', 'pss-small', 'pss-tiny', 'pss-line', 'pss-armed', 'pss-pos');
       delete el.dataset.pssLabel; delete el.dataset.pssReason; delete el.dataset.pssBase; delete el.dataset.pssUp;
       textVeils.delete(el);
       for (const k of el.querySelectorAll('.pss-keep')) k.classList.remove('pss-keep', 'pss-keep-rel');
@@ -353,10 +369,23 @@
   const NOT_ITEM = 'aside, nav, header, footer, [role="complementary"], [role="dialog"][aria-label*="notif" i], [role="menu"], [role="listbox"]';
   const pendingMedia = new Set();
   function inItem(m) {
+    // 1.5.2 (Anton's choice): on YouTube a thumbnail of ANOTHER video is covered by the "pictures" option only when that
+    // video names a protected title; the page's own player, Short and posts are covered as before
+    const other = SITE === 'youtube' ? otherVideo(m) : null;
+    if (other) return namesTitle(other);
     if (cardSel && m.closest(cardSel)) return true;
     if (linkSel && (m.closest(linkSel) || itemOfMedia(m))) return true;
     if (SITE === 'tiktok' || SITE === 'instagram') return false;       // there: only what belongs to a video/post
     return !!m.closest(ITEM_ZONE) && !m.closest(NOT_ITEM);
+  }
+  function otherVideo(m) {
+    const card = cardSel && m.closest(cardSel);
+    if (card && !(ownSel && card.matches(ownSel))) return card;
+    return thumbSel ? m.closest(thumbSel) : null;
+  }
+  function namesTitle(el) {
+    const n = SS.normalize(textOf(el));
+    return shields.some((sh) => SS.find(sh.game, n) || SS.find(sh.unique, n) || (sh.own && SS.find(sh.own, n)));
   }
   function itemOfMedia(m) {
     for (let p = m.parentElement, i = 0; p && i < 6; p = p.parentElement, i++) { const a = p.querySelector(linkSel); if (a) return linkItem(a); }
@@ -412,14 +441,27 @@
    * Built from the page structure, not class names, so it survives a site's redesign.
    */
   const itemCache = new WeakMap();
+  const itemLink = new WeakMap();                     // item → its link (to check it again when the page grows)
+  // 1.5.2: while the page is still loading, the climb from a link can go too high (no other video and no comments yet),
+  // so the whole feed or the comment list became one "video" and stayed so. An item stays only while it holds no
+  // other video and no comment.
+  function stillItem(item, href) {
+    if (stopSel && (item.matches(stopSel) || item.querySelector(stopSel))) return false;
+    for (const x of item.querySelectorAll(linkSel)) if ((x.getAttribute('href') || '') !== href) return false;
+    return true;
+  }
   function linkItem(a) {
     const href = a.getAttribute('href') || '';
     const c0 = itemCache.get(a);
-    if (c0 && c0.href === href && (!c0.item || c0.item.isConnected)) return c0.item;
+    // review PR #27: a block that fails the check right when it is found (a link inside the link) is kept as before and never
+    // re-checked — otherwise drop → judge again → found again went round forever
+    if (c0 && c0.href === href && (!c0.item || (c0.item.isConnected && (!c0.ok || stillItem(c0.item, href))))) return c0.item;
+    if (c0 && c0.item) dropItem(c0.item);
     let c = a;
     for (let i = 0; i < 8; i++) {
       const p = c.parentElement;
       if (!p || p === document.body || p === document.documentElement) break;
+      if (stopSel && p.matches(stopSel)) break;          // 1.5.2: the comment block itself is never the video
       let other = false;
       for (const x of p.querySelectorAll(linkSel)) if ((x.getAttribute('href') || '') !== href) { other = true; break; }
       // 1.5.0: a video page links to the same video several times, so the climb went up into the comment list
@@ -429,8 +471,32 @@
       c = p;
     }
     const item = offLimits(c) ? null : c;
-    itemCache.set(a, { href, item });
+    const ok = !!item && stillItem(item, href);
+    itemCache.set(a, { href, item, ok });
+    if (ok) itemLink.set(item, a);
     return item;
+  }
+  // 1.5.2: a block that is no longer one video loses its veil (the real video is judged on its own)
+  function dropItem(old) {
+    if (!itemLink.has(old)) return;
+    itemLink.delete(old);
+    if (old.classList.contains('pss-veil') && !(cardSel && old.matches(cardSel))) { unveil(old); seen.delete(old); }
+    // what is inside was judged while it was under this veil and skipped: judge it again (rare, only on such a fix-up)
+    // (what the person opened stays open: review PR #27)
+    for (const x of old.querySelectorAll('*')) { const st = seen.get(x); if (!st || !st.revealed) seen.delete(x); }
+    redo.add(old);
+  }
+  const redo = new Set(); let inRedo = false;
+  // new content landed inside a block taken for one video: check that block again
+  function recheckItems(el) {
+    let n = 0;
+    for (let p = el, i = 0; p && p !== document.body && i < 40; p = p.parentElement, i++) {
+      const a = itemLink.get(p);
+      if (!a) continue;
+      const it = a.isConnected ? linkItem(a) : (dropItem(p), null);
+      if (it && it !== p) n += checkCard(it, true);
+    }
+    return n;
   }
 
   /* A page that shows one video: YouTube watch/Shorts, TikTok video, Instagram reel/post. A spoiler video gets a
@@ -680,10 +746,11 @@
       const el = root.nodeType === 1 ? root : root.parentElement;
       if (!el) continue;
       if (cardSel) {
-        const c = el.closest(cardSel); if (c) n += checkCard(c);
+        const c = el.closest(cardSel); if (c) { n += checkCard(c); if (c !== el && SITE === 'youtube') n += checkMedia(c); }   // a title may arrive after its picture
         for (const x of el.querySelectorAll(cardSel)) n += checkCard(x);
       }
       if (linkSel) {                                  // 1.2: items found by their link (TikTok, Instagram)
+        n += recheckItems(el);
         const a0 = el.closest(linkSel); if (a0) { const it = linkItem(a0); if (it) n += checkCard(it, true); }
         for (const a of el.querySelectorAll(linkSel)) { const it = linkItem(a); if (it) n += checkCard(it, true); }
       }
@@ -702,6 +769,8 @@
     if (textBlocks.size) n += judgeBlocks(Array.from(textBlocks), SITE === "generic" || SITE === "google");
     n += checkWatchPage();
     if (n) report(n);
+    // one extra level at most (review PR #27): a fix-up never starts a chain of rescans
+    if (redo.size && !inRedo) { const r = Array.from(redo).filter((x) => x.isConnected); redo.clear(); inRedo = true; try { if (r.length) scan(r); } finally { inRedo = false; redo.clear(); } }
   }
 
   function clearAll() {

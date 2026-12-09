@@ -23,6 +23,7 @@
   cursor: pointer; pointer-events: auto; white-space: pre-line;
 }
 .pss-veil.pss-small::after { font-size: 12px; padding: 2px 8px; border-radius: 6px; }
+.pss-veil.pss-line::after { font-size: 11px; padding: 0 8px; white-space: nowrap; border-radius: 6px; }
 .pss-veil.pss-tiny::after { content: "S"; font-size: 12px; font-weight: 700; padding: 0; border-radius: 6px; }
 .pss-veil.pss-armed::after { background: var(--pss-signal); color: var(--pss-on-signal); box-shadow: none; }
 .pss-veil:hover::after { box-shadow: inset 0 0 0 2px var(--pss-signal); }

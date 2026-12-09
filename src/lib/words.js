@@ -57,8 +57,23 @@
     const toks = n.trim().split(' ');
     if (toks.length > 400) return '';                    // long texts: only the plain words (speed)
     const alt = []; let changed = false; let run = [];
+    // 1.5.2: a stray one-letter word right before or after ("u G T A 6", "G T A 6 i") glues onto the title. Each entry
+    // is [letters left apart at the start, at the end]; every one is a whole copy of the text, so the words around the
+    // title stay next to it ("G T A VI", "D U N E part three"). The first, plain gluing is never changed.
+    const TRIMS = [[1, 0], [2, 0], [0, 1], [1, 1]];
+    const stray = TRIMS.map(() => ({ out: [], used: false }));
+    const put = (x) => { alt.push(x); for (const v of stray) v.out.push(x); };
     const flush = () => {
-      if (run.length >= 3 && run.filter((x) => !/\d/.test(x)).length >= 2) { alt.push(run.join('')); changed = true; } else alt.push(...run);
+      if (run.length >= 3 && run.filter((x) => !/\d/.test(x)).length >= 2) {
+        alt.push(run.join('')); changed = true;
+        TRIMS.forEach(([a, b], i) => {
+          const part = run.slice(a, run.length - b);
+          // 4+ signs: shorter leftovers ("re9", "cal") matched ordinary spelled-out words
+          if (part.length >= 4 && part.filter((x) => !/\d/.test(x)).length >= 2) {
+            stray[i].out.push(...run.slice(0, a), part.join(''), ...run.slice(run.length - b)); stray[i].used = true;
+          } else stray[i].out.push(run.join(''));
+        });
+      } else for (const x of run) put(x);
       run = [];
     };
     for (const t of toks) {
@@ -78,10 +93,10 @@
         }
       }
       if (x !== t) changed = true;
-      alt.push(x);
+      put(x);
     }
     flush();
-    return changed ? alt.join(' ') + ' ' : '';
+    return changed ? [alt, ...stray.filter((v) => v.used).map((v) => v.out)].map((v) => v.join(' ') + ' ').join('') : '';
   }
 
   function compile(list) {

@@ -97,5 +97,10 @@
             : /(^|\.)instagram\.(com|test)$/.test(host) ? 'instagram'
               : /(^|\.)google\.[a-z.]+$/.test(host) || /(^|\.)google\.test$/.test(host) ? 'google' : 'generic';
   }
-  g.SS_SITES = { detect, CARDS, GONE, COMMENTS, LINKS, KEEP, WATCH, SKIP_ZONE, STOP };
+  // 1.5.2, "pictures" option. THUMBS — a link that shows another video; OWN — cards whose pictures are the content
+  // itself (a post, the playing Short, the channel's own player, a comment), not a preview of another video.
+  const THUMBS = { youtube: ['a[href^="/watch"]', 'a[href^="/shorts/"]', 'a[href^="/playlist"]', 'a[href*="youtube.com/watch"]', 'a[href*="youtube.com/shorts/"]'] };
+  const OWN = { youtube: ['ytd-post-renderer', 'ytd-backstage-post-renderer', 'ytd-reel-video-renderer', 'ytd-channel-video-player-renderer',
+    'ytd-comment-view-model', 'ytd-comment-renderer', 'ytm-comment-renderer'] };
+  g.SS_SITES = { detect, CARDS, GONE, COMMENTS, LINKS, KEEP, WATCH, SKIP_ZONE, STOP, THUMBS, OWN };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

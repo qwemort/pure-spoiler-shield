@@ -125,6 +125,15 @@ ok(SS.normalize("GTA-6's ÉNDING!!!") === ' gta 6 s ending ', 'normalize (1.2: p
   const jj = (id, t, mode = 'spoilers', ctx = false) => SS.judge(SS.normalize(t), L(id), mode, ctx, null);
   for (const t of ['G T A 6 ending', 'G.T.A. 6 ending', 'gta 6 3nding', 'gta 6 endin', 'gta 6 sp0iler', 'gtа 6 ending', 'GTA 6 spolier', 'ГТA 6 концовка'])
     ok(jj('gta6', t) !== '', '1.2 decoded hides: ' + t, t);
+  // 1.5.2: a stray one-letter word before/after the spaced-out title must not break the glue
+  for (const t of ['u G T A 6 ending', 'I G T A 6 ending', 'x G T A 6 ending explained', 'G T A 6 i ending', 'a G.T.A. 6 ending'])
+    ok(jj('gta6', t) !== '', '1.5.2 stray letter hides: ' + t, t);
+  for (const t of ['u G T A 6 i ending', 'a b G T A 6 ending', 'G R A N D theft auto 6 ending'])
+    ok(jj('gta6', t) !== '', '1.5.2 review hides: ' + t, t);
+  ok(SS.normalize('D U N E part three').includes(' dune part three '), '1.5.2 review: spelled-out first word stays next to the rest', SS.normalize('D U N E part three'));
+  for (const t of ['W e r e 9 and the story ending']) ok(!SS.normalize(t).includes(' re9 '), '1.5.2 review: no short leftovers: ' + t, SS.normalize(t));
+  for (const t of ['u r a g t a fan', 'a b c d e f price', 'I a m so excited for may 6', 'x y z 6 trailer'])
+    ok(jj('gta6', t) === '', '1.5.2 stray letter keeps: ' + t, jj('gta6', t));
   for (const t of ['The Final Big Preview of GTA 6', 'Rockstar Just Revealed GTA 6 gameplay', 'gta 6 final trailer', 'GTA 6 story trailer reaction',
     'GTA 6 is a 10/10', 'ps5 pro gta6 bundle price', 'top 10 gta 6 details', 'GTA 6 trending', 'GTA 6 spending money', 'I m a gta 6 fan'])
     ok(jj('gta6', t) === '', '1.2 keeps: ' + t, jj('gta6', t));
