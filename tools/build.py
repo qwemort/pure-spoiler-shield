@@ -53,6 +53,9 @@ for rel in files():
         t = open(os.path.join(SRC, rel), encoding='utf-8').read()
         if 'gumroad' in t.lower(): fail(rel + ' mentions Gumroad (Pro was removed in 1.4)')
         if re.search(r'(?<![\w.$])fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|importScripts', t): fail(rel + ' opens a network connection (1.4: zero requests)')
+# 1.6: every version tells what is new: src/lib/news.js must belong to this version
+news = re.search(r"version:\s*'([\d.]+)'", open(os.path.join(SRC, 'lib', 'news.js'), encoding='utf-8').read())
+if not news or news.group(1) != '.'.join(v.split('.')[:2]): fail('src/lib/news.js is about version %s, not %s: write what is new' % (news and news.group(1), v))
 os.makedirs(OUT, exist_ok=True)
 for name, text in (('chrome', ct), ('firefox', ft)):
     with zipfile.ZipFile(os.path.join(OUT, f'release-{name}.zip'), 'w', zipfile.ZIP_DEFLATED) as zf:

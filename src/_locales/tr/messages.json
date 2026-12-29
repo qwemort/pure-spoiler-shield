@@ -1,9 +1,6 @@
 {
  "extDesc": {
-  "message": "YouTube, Reddit ve X'te GTA 6, oyun, dizi ve anime spoilerlarını engeller. Ücretsiz, her şey tarayıcıda."
- },
- "tagline": {
-  "message": "GTA VI’yı ya da yeni sezonu mu bekliyorsun? Spoiler yeme."
+  "message": "YouTube, Reddit ve X'te film, dizi, oyun ve anime spoilerlarını engeller. GTA 6 da var. Ücretsiz, her şey tarayıcıda."
  },
  "main_switch": {
   "message": "Koruma açık/kapalı"
@@ -54,7 +51,7 @@
   "message": "Konuyla ilgili her şeyi kapatır, fragman ve haberler dahil."
  },
  "adv_title": {
-  "message": "Gelişmiş"
+  "message": "Ayarlar"
  },
  "card_tune": {
   "message": "Ayarla"
@@ -63,28 +60,19 @@
   "message": "Koruduğun şeyle ilgili video ve gönderilerin altındaki yorumları katla"
  },
  "btn_pause": {
-  "message": "5 dk duraklat"
+  "message": "5 dk mola"
  },
  "btn_resume": {
-  "message": "Şimdi devam et"
+  "message": "Devam et"
  },
  "btn_site_off": {
-  "message": "Bu sitede kapat"
+  "message": "Burada kapat"
  },
  "btn_site_on": {
-  "message": "Bu sitede aç"
- },
- "st_off": {
-  "message": "Koruma kapalı."
- },
- "st_paused": {
-  "message": "{0} saatine kadar duraklatıldı."
- },
- "st_site_off": {
-  "message": "Bu sitede kapalı."
+  "message": "Burada aç"
  },
  "st_not_here": {
-  "message": "Bu sayfa korunmuyor."
+  "message": "YouTube, Reddit veya X’i aç."
  },
  "hidden_total_one": {
   "message": "spoiler gizlendi"
@@ -108,7 +96,7 @@
   "message": "Değerlendirme yaz"
  },
  "report_btn": {
-  "message": "Bir sorun mu var? Bana yaz"
+  "message": "Bana yaz"
  },
  "privacy_line": {
   "message": "Metin tarayıcının içinde kontrol edilir. Hiçbir şey gönderilmez."
@@ -117,34 +105,13 @@
   "message": "Rockstar Games veya Take-Two Interactive ile bağlantılı değildir."
  },
  "w_title": {
-  "message": "Korunuyorsun."
+  "message": "Selam, ben MUTE. Artık nöbetteyim"
  },
  "w_sub": {
-  "message": "Spoiler Blocker artık YouTube, Reddit ve X’te GTA VI spoilerlarını bulanıklaştırıyor. Görmek için bulanık bloğa iki kez tıkla. Başka bir oyun, dizi, film ya da anime araç çubuğundaki düğmeden eklenir."
- },
- "w_s1_t": {
-  "message": "Silmez, bulanıklaştırır"
- },
- "w_s1": {
-  "message": "Oyunu bozabilecek videolar, gönderiler, yorumlar ve arama önerileri bulundukları yerde bulanıklaşır."
- },
- "w_s2_t": {
-  "message": "Görmek için iki tık"
- },
- "w_s2": {
-  "message": "İlk tık uyarır, ikincisi gösterir. Fareyle üzerine gelince yanlışlıkla spoiler yok."
- },
- "w_s3_t": {
-  "message": "Senin kuralların"
- },
- "w_s3": {
-  "message": "Bir dizi, film ya da anime ekle. Herhangi bir metni seç ve sağ tıkla “Spoiler olarak gizlensin”. 10 dakika duraklat ya da bir sitede kapat."
+  "message": "Bu örtünün altında bir spoiler var. Açmayı dene: iki tıklama gerekir, yani yanlışlıkla açılmaz."
  },
  "w_pin": {
-  "message": "İpucu: sayacı görmek ve neyi koruyacağını tek tıkla eklemek için Spoiler Blocker’ı araç çubuğuna sabitle."
- },
- "w_private_t": {
-  "message": "Gizlilik öncelikli"
+  "message": "Beni yakında tut"
  },
  "w_private": {
   "message": "YouTube, Reddit ve X sayfalarındaki metni tarayıcında okur ve hiçbir yere göndermez. Hesap, analiz ve reklam yok."
@@ -162,31 +129,13 @@
   "message": "Kelimelerim"
  },
  "shields_title": {
-  "message": "Neyi koruyalım"
+  "message": "Neyi koruyorum"
  },
  "shields_none": {
-  "message": "Henüz hiçbir şey korunmuyor. Bir oyun, dizi, film ya da anime ekle."
- },
- "add_shield": {
-  "message": "+ Oyun, dizi, film ya da anime ekle"
- },
- "add_close": {
-  "message": "Kapat"
- },
- "search_presets": {
-  "message": "Hazır listelerde ara"
+  "message": "Henüz bir şey yok. Aşağıya bir ad yaz."
  },
  "lib_added": {
   "message": "eklendi"
- },
- "lib_nothing": {
-  "message": "Hazır listelerde yok. Aşağıdan kendin ekle."
- },
- "custom_title": {
-  "message": "Ya da kendininkini ekle"
- },
- "custom_name_ph": {
-  "message": "Başlık, ör. Severance"
  },
  "custom_names_ph": {
   "message": "Karakterler ve yerler, her satıra bir tane (isteğe bağlı)"
@@ -197,23 +146,11 @@
  "custom_words_ph": {
   "message": "Sağ tıkla gizlediğin kelimeler"
  },
- "custom_add": {
-  "message": "Ekle"
- },
- "custom_need_title": {
-  "message": "Önce başlığı yaz."
- },
  "shields_max": {
   "message": "Bu en fazla kalkan sayısı."
  },
- "shield_switch": {
-  "message": "Bu kalkanı aç veya kapat"
- },
  "shield_edit": {
-  "message": "Kelimeleri düzenle"
- },
- "shield_done": {
-  "message": "Tamam"
+  "message": "Ad"
  },
  "shield_delete": {
   "message": "Sil"
@@ -244,15 +181,6 @@
  },
  "kind_custom": {
   "message": "Kendi"
- },
- "shield_more": {
-  "message": "Daha fazla"
- },
- "more_hint": {
-  "message": "Gerekmeyeni boş bırak."
- },
- "more_upto": {
-  "message": "Şu bölüme / kısma kadar izledim"
  },
  "more_release": {
   "message": "Çıkış günü (o güne kadar her şeyi gizle)"
@@ -336,10 +264,7 @@
   "message": "Bu yazarları hep gizle"
  },
  "st_empty_title": {
-  "message": "Burada gizlenecek bir şey yok."
- },
- "st_empty_sub": {
-  "message": "Rahatça kaydır."
+  "message": "Burası sakin"
  },
  "week_line": {
   "message": "Bu hafta: {0} · toplam: {1}"
@@ -365,23 +290,8 @@
  "card_foot": {
   "message": "ücretsiz, 0 ağ isteği"
  },
- "hero_armed": {
-  "message": "kapalı"
- },
- "hero_armed_label": {
-  "message": "Bir tık hazırlar."
- },
- "hero_armed_line": {
-  "message": "Nasıl çalıştığını görmek için tekrar tıkla."
- },
- "hero_open": {
-  "message": "açık"
- },
- "all_time": {
-  "message": "toplam"
- },
  "brand_name": {
-  "message": "Kapakta “Shield” adını göster"
+  "message": "Örtüde MUTE göster"
  },
  "yt_check": {
   "message": "YouTube’da kontrol et"
@@ -461,20 +371,194 @@
  "relay_title": {
   "message": "Yakında çıkanlar"
  },
- "relay_today": {
-  "message": "bugün"
- },
- "relay_hint": {
-  "message": "Listelerin artık bir çıkış beklemiyor. Sıradakini tek tıkla aç."
- },
  "share_hint": {
   "message": "Spoilerdan nefret eden birini tanıyor musun? Ona bağlantıyı gönder."
  },
  "extName": {
-  "message": "Spoiler Engelleyici — Pure Mute: oyun, dizi ve anime"
+  "message": "Spoiler Engelleyici — Pure Mute: film, dizi, oyun ve anime"
  },
  "extNameShort": {
   "message": "Spoiler Engelleyici — Pure Mute"
+ },
+ "pl_show": {
+  "message": "Göstermek için tıkla"
+ },
+ "pl_show_s": {
+  "message": "göster"
+ },
+ "pl_again": {
+  "message": "tekrar tıkla"
+ },
+ "pl_sure": {
+  "message": "Emin misin?"
+ },
+ "pl_sure_s": {
+  "message": "Spoiler olabilir. Tekrar tıkla."
+ },
+ "pl_ep": {
+  "message": "{0}. bölüm. Sen {1}. bölümdesin"
+ },
+ "pl_seen": {
+  "message": "İzledim"
+ },
+ "pl_back": {
+  "message": "Tekrar gizle"
+ },
+ "pl_out": {
+  "message": "{0} çıkıyor"
+ },
+ "pl_comments": {
+  "message": "Yorumlar: {0}"
+ },
+ "pl_author": {
+  "message": "Listendeki bir yazar"
+ },
+ "pl_lang": {
+  "message": "tr"
+ },
+ "add_ph": {
+  "message": "Film, dizi, oyun veya anime"
+ },
+ "add_own": {
+  "message": "“{0}” ekle"
+ },
+ "turn_on": {
+  "message": "Aç"
+ },
+ "turn_off": {
+  "message": "Kapat"
+ },
+ "h_off": {
+  "message": "Koruma kapalı"
+ },
+ "h_off_s": {
+  "message": "Spoiler’lar her yerde görünür."
+ },
+ "h_paused": {
+  "message": "{0} saatine kadar mola"
+ },
+ "h_paused_s": {
+  "message": "Spoiler’lar şu an görünür."
+ },
+ "h_site": {
+  "message": "Burada kapalı"
+ },
+ "h_site_s": {
+  "message": "Spoiler’lar görünür: {0}."
+ },
+ "h_none": {
+  "message": "Bu sayfada değilim"
+ },
+ "h_clean_s": {
+  "message": "Bu sayfada spoiler yok."
+ },
+ "news_title": {
+  "message": "{0} yenilikleri"
+ },
+ "news_mute": {
+  "message": "Spoiler’ları artık MUTE koruyor"
+ },
+ "news_episode": {
+  "message": "Bölümünü işaretle: sonrakiler gizli kalır"
+ },
+ "news_keep": {
+  "message": "Fragmanlar görünür kalabilir"
+ },
+ "news_ok": {
+  "message": "Anladım"
+ },
+ "sub_ep": {
+  "message": "{0}. bölüm"
+ },
+ "sub_se": {
+  "message": "{0}. sezon, {1}. bölüm"
+ },
+ "btn_mark": {
+  "message": "Bölümüm"
+ },
+ "plus_title": {
+  "message": "Bir bölüm daha izlendi"
+ },
+ "btn_done": {
+  "message": "Bitti"
+ },
+ "btn_played": {
+  "message": "Bitti"
+ },
+ "btn_return": {
+  "message": "Geri getir"
+ },
+ "bye_t": {
+  "message": "Artık her şeyi görebilirsin"
+ },
+ "bye_n": {
+  "message": "Senden gizlenen spoiler: {0}"
+ },
+ "done_box": {
+  "message": "Bitenler: {0}"
+ },
+ "seen_to": {
+  "message": "Buraya kadar izlendi"
+ },
+ "f_season": {
+  "message": "sezon"
+ },
+ "f_episode": {
+  "message": "bölüm"
+ },
+ "keep_title": {
+  "message": "Görünür kalsın"
+ },
+ "keep_trailers": {
+  "message": "Fragmanlar"
+ },
+ "keep_news": {
+  "message": "Haber ve kadro"
+ },
+ "keep_memes": {
+  "message": "Meme’ler"
+ },
+ "keep_ph": {
+  "message": "kendi kelimen"
+ },
+ "keep_hint": {
+  "message": "Yanında “son” ya da “kim ölüyor” varsa yine kapatırım."
+ },
+ "help_title": {
+  "message": "Bir sorun mu var?"
+ },
+ "w_secret": {
+  "message": "Çok önemli bir spoiler"
+ },
+ "w_joke": {
+  "message": "Spoiler: artık güvendesin"
+ },
+ "w_joke_s": {
+  "message": "YouTube, Reddit ve X’te spoiler’ları böyle kapatırım."
+ },
+ "w_pick": {
+  "message": "Neyi bekliyorsun ya da izliyorsun?"
+ },
+ "w_pick_s": {
+  "message": "Seç, hemen başlayayım. Sonra her şeyi pencereden değiştirebilirsin."
+ },
+ "w_sum": {
+  "message": "Koruduklarım: {0}"
+ },
+ "w_pin_s": {
+  "message": "Tarayıcıdaki yapboz parçasına, sonra adımın yanındaki raptiyeye bas. Kaç spoiler yakaladığımı görürsün."
+ },
+ "pl_not": {
+  "message": "Spoiler değil"
+ },
+ "pl_not_ok": {
+  "message": "Anladım, bir daha kapatmam"
+ },
+ "not_list": {
+  "message": "“Spoiler değil” işaretli: {0}"
+ },
+ "not_clear": {
+  "message": "Unut"
  },
  "support_link": {
   "message": "☕ Destekle"

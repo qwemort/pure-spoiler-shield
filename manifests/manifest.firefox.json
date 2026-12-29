@@ -3,7 +3,7 @@
   "name": "__MSG_extNameShort__",
   "short_name": "Spoiler Blocker",
   "default_locale": "en",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "__MSG_extDesc__",
   "icons": {
     "16": "icons/icon16.png",
@@ -43,7 +43,11 @@
       ],
       "js": [
         "lib/words.js",
+        "lib/releases.js",
+        "lib/settings.js",
         "content/sites.js",
+        "content/plate.js",
+        "content/memory.js",
         "content/shield.js"
       ],
       "css": [
@@ -58,6 +62,7 @@
   },
   "background": {
     "scripts": [
+      "lib/settings.js",
       "background.js"
     ]
   },

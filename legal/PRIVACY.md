@@ -1,6 +1,6 @@
 # Pure Spoiler Blocker — Privacy Policy
 
-_Last updated: November 12, 2026_
+_Last updated: December 29, 2026 (version 1.6)_
 
 Pure Spoiler Blocker is a browser extension that hides possible spoilers for games, shows, films and anime (by default for GTA VI) on web pages. It works entirely inside your browser.
 
@@ -13,13 +13,16 @@ Pure Spoiler Blocker is a browser extension that hides possible spoilers for gam
 - **YouTube, Reddit and X (Twitter) by default.** On these sites it reads the text of the page (titles, descriptions, comments, labels) inside your browser to decide what to blur.
 - **Google, TikTok and Instagram — only if you press "Turn on there too":** your browser asks you once to allow these sites. Then the same check runs there. You can remove the access at any time in the browser's extension settings.
 - **Every site, only if you turn "Protect every site" on:** your browser asks you to allow access to all websites. Then the same check runs on every site you open. You can switch it off at any time; the access can also be removed in the browser's extension settings.
-- It does not read passwords or form fields, does not see your browsing history, and does not store anything about the pages you visit. Blocks that contain a text field or editor are never covered.
+- It does not read passwords or form fields, does not see your browsing history, and does not write down the pages you visit. The only thing it can keep about a post is a short code, and only if you press "Not a spoiler" on it yourself (see below). Blocks that contain a text field or editor are never covered.
 
 ## What stays on your device
 
-- Your settings (on/off, the titles and words you protect and their level and dates, folded comments, paused time, sites where it is off, "protect until" date, trusted and always-hidden authors). Words you hide with the right-click menu are saved the same way.
+- Your settings (on/off, the titles and words you protect, their level, dates and what may stay visible, the season and episode you are on and the titles you finished, folded comments, paused time, sites where it is off, "protect until" date, trusted and always-hidden authors). Words you hide with the right-click menu are saved the same way.
 - A counter of how many blocks were hidden in total (a number only).
 - A counter of blocks hidden this week (a number and the Monday of that week, nothing else).
+- A counter for each title in your list: how many blocks it hid (a number, used for "I hid 43 spoilers from you" when you finish a title).
+- **Posts you marked "Not a spoiler":** a short code for each one (a hash of the post's own number or of its text), the newest 500 at most, so that the post is not covered again. No text, no address and no time is saved. A code cannot be read like a text, but someone who has access to your browser profile and already knows a certain post could check whether its code is there. You can see how many codes there are and delete them all in the window: Settings.
+- Whether you have seen the "what is new" note of this version.
 - Whether you already saw the review request (and how many times it was shown, at most 2).
 - The day you first installed it (shown only in the problem report you copy yourself).
 - All of this is in the browser's local extension storage and is removed together with the extension.

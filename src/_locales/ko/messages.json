@@ -1,9 +1,6 @@
 {
  "extDesc": {
-  "message": "YouTube, Reddit, X에서 GTA 6, 게임, 드라마, 애니 스포일러를 차단합니다. 무료이며 데이터는 브라우저 밖으로 나가지 않습니다."
- },
- "tagline": {
-  "message": "GTA VI나 새 시즌을 기다리나요? 스포일러를 피하세요."
+  "message": "YouTube, Reddit, X에서 영화, 드라마, 게임, 애니 스포일러를 차단합니다. GTA 6 포함. 무료이며 데이터는 밖으로 나가지 않습니다."
  },
  "main_switch": {
   "message": "보호 켜기/끄기"
@@ -54,7 +51,7 @@
   "message": "예고편과 뉴스까지 관련된 모든 것을 가립니다."
  },
  "adv_title": {
-  "message": "고급"
+  "message": "설정"
  },
  "card_tune": {
   "message": "설정"
@@ -63,28 +60,19 @@
   "message": "보호 중인 작품의 영상과 게시물 아래 댓글 접기"
  },
  "btn_pause": {
-  "message": "5분 일시 중지"
+  "message": "5분 멈춤"
  },
  "btn_resume": {
-  "message": "지금 다시 켜기"
+  "message": "다시 켜기"
  },
  "btn_site_off": {
-  "message": "이 사이트에서 끄기"
+  "message": "여기선 끄기"
  },
  "btn_site_on": {
-  "message": "이 사이트에서 켜기"
- },
- "st_off": {
-  "message": "보호가 꺼져 있습니다."
- },
- "st_paused": {
-  "message": "{0}까지 일시 중지됨."
- },
- "st_site_off": {
-  "message": "이 사이트에서 꺼짐."
+  "message": "여기서 켜기"
  },
  "st_not_here": {
-  "message": "이 페이지는 보호되지 않습니다."
+  "message": "YouTube, Reddit, X를 열어 보세요."
  },
  "hidden_total_other": {
   "message": "개의 스포일러를 가림"
@@ -102,7 +90,7 @@
   "message": "리뷰 남기기"
  },
  "report_btn": {
-  "message": "문제가 있나요? 알려 주세요"
+  "message": "메일 보내기"
  },
  "privacy_line": {
   "message": "텍스트는 브라우저 안에서 확인됩니다. 아무것도 보내지 않습니다."
@@ -111,34 +99,13 @@
   "message": "Rockstar Games 및 Take-Two Interactive와 관련이 없습니다."
  },
  "w_title": {
-  "message": "보호되고 있어요."
+  "message": "안녕, 난 MUTE. 이제 내가 지킬게"
  },
  "w_sub": {
-  "message": "이제 Spoiler Blocker가 YouTube, Reddit, X의 GTA VI 스포일러를 흐리게 합니다. 흐려진 블록을 두 번 클릭하면 볼 수 있어요. 다른 게임, 드라마, 영화, 애니는 도구 모음 버튼에서 추가할 수 있어요."
- },
- "w_s1_t": {
-  "message": "지우지 않고 흐리게"
- },
- "w_s1": {
-  "message": "게임을 스포일러할 수 있는 영상, 게시물, 댓글, 검색 추천을 그 자리에서 흐리게 가립니다."
- },
- "w_s2_t": {
-  "message": "보려면 두 번 클릭"
- },
- "w_s2": {
-  "message": "첫 클릭은 경고, 두 번째 클릭에 보여 줍니다. 마우스를 올리기만 해서 스포일러를 당하는 일은 없어요."
- },
- "w_s3_t": {
-  "message": "나만의 규칙"
- },
- "w_s3": {
-  "message": "드라마, 영화, 애니를 추가하세요. 아무 텍스트나 선택하고 오른쪽 클릭 “스포일러로 숨기기”. 10분 일시 중지나 사이트별 끄기도 돼요."
+  "message": "이 가림막 아래에 스포일러가 있어요. 열어 보세요. 두 번 클릭해야 해서 실수로 열리지 않아요."
  },
  "w_pin": {
-  "message": "팁: Spoiler Blocker를 도구 모음에 고정하면 카운터를 보고 보호할 작품을 한 번에 추가할 수 있어요."
- },
- "w_private_t": {
-  "message": "개인정보 보호"
+  "message": "가까이 고정해 줘"
  },
  "w_private": {
   "message": "YouTube, Reddit, X 페이지의 텍스트를 브라우저 안에서 읽기만 하고 어디에도 보내지 않습니다. 계정, 분석, 광고가 없습니다."
@@ -156,31 +123,13 @@
   "message": "내 단어"
  },
  "shields_title": {
-  "message": "보호할 작품"
+  "message": "지키는 중"
  },
  "shields_none": {
-  "message": "아직 보호 중인 것이 없어요. 게임, 드라마, 영화, 애니를 추가하세요."
- },
- "add_shield": {
-  "message": "+ 게임, 드라마, 영화, 애니 추가"
- },
- "add_close": {
-  "message": "닫기"
- },
- "search_presets": {
-  "message": "준비된 목록 검색"
+  "message": "아직 없어요. 아래에 제목을 입력하세요."
  },
  "lib_added": {
   "message": "추가됨"
- },
- "lib_nothing": {
-  "message": "준비된 목록에 없어요. 아래에서 직접 추가하세요."
- },
- "custom_title": {
-  "message": "또는 직접 추가"
- },
- "custom_name_ph": {
-  "message": "제목, 예: 세브란스"
  },
  "custom_names_ph": {
   "message": "등장인물과 장소, 한 줄에 하나씩 (선택)"
@@ -191,23 +140,11 @@
  "custom_words_ph": {
   "message": "오른쪽 클릭으로 숨긴 단어"
  },
- "custom_add": {
-  "message": "추가"
- },
- "custom_need_title": {
-  "message": "먼저 제목을 입력하세요."
- },
  "shields_max": {
   "message": "보호막 최대 개수입니다."
  },
- "shield_switch": {
-  "message": "이 보호막 켜기/끄기"
- },
  "shield_edit": {
-  "message": "단어 편집"
- },
- "shield_done": {
-  "message": "완료"
+  "message": "제목"
  },
  "shield_delete": {
   "message": "삭제"
@@ -238,15 +175,6 @@
  },
  "kind_custom": {
   "message": "직접 추가"
- },
- "shield_more": {
-  "message": "더보기"
- },
- "more_hint": {
-  "message": "필요 없는 항목은 비워 두세요."
- },
- "more_upto": {
-  "message": "여기까지 봤어요 (화 / 장)"
  },
  "more_release": {
   "message": "공개일 (그때까지 모두 숨기기)"
@@ -330,10 +258,7 @@
   "message": "이 작성자는 항상 숨기기"
  },
  "st_empty_title": {
-  "message": "여기에는 가릴 것이 없어요."
- },
- "st_empty_sub": {
-  "message": "마음 놓고 스크롤하세요."
+  "message": "조용하네요"
  },
  "week_line": {
   "message": "이번 주: {0} · 전체: {1}"
@@ -359,23 +284,8 @@
  "card_foot": {
   "message": "무료, 네트워크 요청 0"
  },
- "hero_armed": {
-  "message": "가림"
- },
- "hero_armed_label": {
-  "message": "한 번 클릭하면 준비돼요."
- },
- "hero_armed_line": {
-  "message": "한 번 더 클릭하면 작동 방식을 볼 수 있어요."
- },
- "hero_open": {
-  "message": "열림"
- },
- "all_time": {
-  "message": "전체"
- },
  "brand_name": {
-  "message": "덮개에 “Shield” 이름 표시"
+  "message": "가림막에 MUTE 표시"
  },
  "yt_check": {
   "message": "YouTube에서 확인"
@@ -452,20 +362,194 @@
  "relay_title": {
   "message": "곧 공개"
  },
- "relay_today": {
-  "message": "오늘"
- },
- "relay_hint": {
-  "message": "지금 목록에는 기다리는 공개가 없어요. 다음 작품을 한 번에 켜세요."
- },
  "share_hint": {
   "message": "스포일러를 싫어하는 친구가 있나요? 링크를 보내 주세요."
  },
  "extName": {
-  "message": "스포일러 차단기 — Pure Mute (게임·드라마·애니)"
+  "message": "스포일러 차단기 — Pure Mute (영화·드라마·게임·애니)"
  },
  "extNameShort": {
   "message": "스포일러 차단기 — Pure Mute"
+ },
+ "pl_show": {
+  "message": "클릭하면 보여요"
+ },
+ "pl_show_s": {
+  "message": "보기"
+ },
+ "pl_again": {
+  "message": "한 번 더 클릭"
+ },
+ "pl_sure": {
+  "message": "정말 볼래요?"
+ },
+ "pl_sure_s": {
+  "message": "스포일러일 수 있어요. 한 번 더 클릭하세요."
+ },
+ "pl_ep": {
+  "message": "{0}화 (지금 {1}화까지 봄)"
+ },
+ "pl_seen": {
+  "message": "이미 봤어요"
+ },
+ "pl_back": {
+  "message": "다시 숨기기"
+ },
+ "pl_out": {
+  "message": "{0} 공개"
+ },
+ "pl_comments": {
+  "message": "댓글: {0}"
+ },
+ "pl_author": {
+  "message": "항상 숨기는 작성자"
+ },
+ "pl_lang": {
+  "message": "ko"
+ },
+ "add_ph": {
+  "message": "영화, 드라마, 게임, 애니"
+ },
+ "add_own": {
+  "message": "“{0}” 추가"
+ },
+ "turn_on": {
+  "message": "켜기"
+ },
+ "turn_off": {
+  "message": "끄기"
+ },
+ "h_off": {
+  "message": "보호 꺼짐"
+ },
+ "h_off_s": {
+  "message": "모든 곳에서 스포일러가 보여요."
+ },
+ "h_paused": {
+  "message": "{0}까지 멈춤"
+ },
+ "h_paused_s": {
+  "message": "지금은 스포일러가 보여요."
+ },
+ "h_site": {
+  "message": "여기선 꺼짐"
+ },
+ "h_site_s": {
+  "message": "{0}에서 스포일러가 보여요."
+ },
+ "h_none": {
+  "message": "이 페이지엔 없어요"
+ },
+ "h_clean_s": {
+  "message": "이 페이지엔 스포일러가 없어요."
+ },
+ "news_title": {
+  "message": "{0} 새 기능"
+ },
+ "news_mute": {
+  "message": "이제 MUTE가 스포일러를 지켜요"
+ },
+ "news_episode": {
+  "message": "본 회차를 표시하면 다음 화는 가려져요"
+ },
+ "news_keep": {
+  "message": "예고편은 보이게 둘 수 있어요"
+ },
+ "news_ok": {
+  "message": "알겠어요"
+ },
+ "sub_ep": {
+  "message": "{0}화"
+ },
+ "sub_se": {
+  "message": "시즌 {0}, {1}화"
+ },
+ "btn_mark": {
+  "message": "몇 화?"
+ },
+ "plus_title": {
+  "message": "한 화 더 봤어요"
+ },
+ "btn_done": {
+  "message": "다 봤어요"
+ },
+ "btn_played": {
+  "message": "다 깼어요"
+ },
+ "btn_return": {
+  "message": "되돌리기"
+ },
+ "bye_t": {
+  "message": "이제 다 봐도 돼요"
+ },
+ "bye_n": {
+  "message": "숨긴 스포일러: {0}개"
+ },
+ "done_box": {
+  "message": "다 본 것: {0}"
+ },
+ "seen_to": {
+  "message": "여기까지 봤어요"
+ },
+ "f_season": {
+  "message": "시즌"
+ },
+ "f_episode": {
+  "message": "화"
+ },
+ "keep_title": {
+  "message": "보이게 두기"
+ },
+ "keep_trailers": {
+  "message": "예고편"
+ },
+ "keep_news": {
+  "message": "소식과 출연진"
+ },
+ "keep_memes": {
+  "message": "밈"
+ },
+ "keep_ph": {
+  "message": "원하는 단어"
+ },
+ "keep_hint": {
+  "message": "‘결말’이나 ‘사망’이 함께 있으면 그래도 가려요."
+ },
+ "help_title": {
+  "message": "문제가 있나요?"
+ },
+ "w_secret": {
+  "message": "아주 중요한 스포일러"
+ },
+ "w_joke": {
+  "message": "스포일러: 이제 안전해요"
+ },
+ "w_joke_s": {
+  "message": "YouTube, Reddit, X의 스포일러를 이렇게 가려요."
+ },
+ "w_pick": {
+  "message": "무엇을 기다리거나 보고 있나요?"
+ },
+ "w_pick_s": {
+  "message": "고르면 바로 시작해요. 나중에 창에서 모두 바꿀 수 있어요."
+ },
+ "w_sum": {
+  "message": "지키는 중: {0}"
+ },
+ "w_pin_s": {
+  "message": "브라우저의 퍼즐 조각을 누르고 내 이름 옆의 핀을 누르세요. 잡은 스포일러 수가 보여요."
+ },
+ "pl_not": {
+  "message": "스포일러 아님"
+ },
+ "pl_not_ok": {
+  "message": "알겠어요, 다시 안 가려요"
+ },
+ "not_list": {
+  "message": "‘스포일러 아님’ 표시: {0}"
+ },
+ "not_clear": {
+  "message": "모두 잊기"
  },
  "support_link": {
   "message": "☕ 후원하기"

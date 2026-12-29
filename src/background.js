@@ -9,9 +9,9 @@ const api = globalThis.browser && globalThis.browser.runtime ? globalThis.browse
 
 const MAIN_SITES = ['*://*.youtube.com/*', '*://*.reddit.com/*', '*://*.x.com/*', '*://*.twitter.com/*'];
 const EVERYWHERE = { origins: ['<all_urls>'] };
+const PAGE_FILES = ['lib/words.js', 'lib/releases.js', 'lib/settings.js', 'content/sites.js', 'content/plate.js', 'content/memory.js', 'content/shield.js'];   // same order as in the manifests
+const sameFiles = (r) => (r.js || []).map((f) => f.replace(/^\//, '')).join() === PAGE_FILES.join();
 const SCRIPT_ID = 'pss-everywhere';
-const DEFAULT_SETTINGS = { enabled: true, comments: true, media: false, offSites: [], pausedUntil: 0, protectUntil: '', everywhere: true,
-  shields: [{ id: 'gta6', preset: 'gta6', mode: 'spoilers', action: 'blur', on: true }], hideAI: true, brand: true, trusted: '' };
 
 let queue = Promise.resolve();
 function serial(fn) { const p = queue.then(fn, fn); queue = p.catch(() => {}); return p; }
@@ -21,8 +21,8 @@ const tabCounts = new Map();
 async function badge(tabId) {
   const n = tabCounts.get(tabId) || 0;
   try {
-    await api.action.setBadgeBackgroundColor({ tabId, color: '#F6D860' });   // warm yellow = "armed", same as the window and the site
-    if (api.action.setBadgeTextColor) await api.action.setBadgeTextColor({ tabId, color: '#2A2D32' });
+    await api.action.setBadgeBackgroundColor({ tabId, color: '#F5C518' });   // warm yellow = "armed", same as the window and the site
+    if (api.action.setBadgeTextColor) await api.action.setBadgeTextColor({ tabId, color: '#0D1117' });
     await api.action.setBadgeText({ tabId, text: n ? (n > 999 ? '999+' : String(n)) : '' });
   } catch (e) { /* tab gone */ }
 }
@@ -32,7 +32,7 @@ function weekKey(now) {
   const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
   return m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0') + '-' + String(m.getDate()).padStart(2, '0');
 }
-function addHidden(tabId, n) {
+function addHidden(tabId, n, by) {
   n = Math.max(0, Math.min(500, Number(n) || 0));
   if (!n) return;
   if (tabId != null) { tabCounts.set(tabId, (tabCounts.get(tabId) || 0) + n); badge(tabId); }
@@ -42,11 +42,31 @@ function addHidden(tabId, n) {
     s.total += n;
     const wk = weekKey();
     s.week = s.week && s.week.k === wk && Number.isFinite(s.week.n) ? { k: wk, n: s.week.n + n } : { k: wk, n };
+    // 1.6: a counter for each list, on this device only. Keys come from a page script: only ids of the person's own lists are kept.
+    const { settings } = await api.storage.local.get('settings'); const ids = new Set(((settings || {}).shields || []).map((x) => x.id));
+    const old = s.by && typeof s.by === 'object' ? s.by : {}; const next = {};
+    for (const id of ids) {
+      const was = Number.isFinite(old[id]) ? old[id] : 0; const add = by && Object.prototype.hasOwnProperty.call(by, id) ? Math.max(0, Math.min(500, Number(by[id]) || 0)) : 0;
+      if (was + add > 0) next[id] = was + add;
+    }
+    s.by = next;
     await api.storage.local.set({ stats: s });
   });
 }
 api.tabs.onUpdated.addListener((tabId, info) => { if (info.status === 'loading' && tabCounts.has(tabId)) { tabCounts.delete(tabId); badge(tabId); } });
 api.tabs.onRemoved.addListener((tabId) => tabCounts.delete(tabId));
+
+/* ---------------- the icon: MUTE closes his eyes while the protection is off or paused (1.6) ---------------- */
+let eyesShut = null; let wakeTimer = 0;
+async function face() {
+  const s = SS.settingsOf((await api.storage.local.get('settings')).settings); const shut = !s.enabled || SS.isPaused(s);
+  clearTimeout(wakeTimer); if (s.enabled && shut) wakeTimer = setTimeout(face, s.pausedUntil - Date.now() + 500);    // if the browser stops us before that, a page says "pss:awake"
+  if (shut === eyesShut) return; eyesShut = shut;
+  const f = shut ? 'pause' : 'icon';
+  try { await api.action.setIcon({ path: { 16: `icons/${f}16.png`, 32: `icons/${f}32.png` } }); } catch (e) { eyesShut = null; /* no toolbar (Android) */ }
+}
+api.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.settings) face(); });
+face();
 
 /* ---------------- 1.4: Pro is gone — remove what an older version stored ---------------- */
 // Old license data is dropped silently; nobody loses anything (every feature is free now).
@@ -71,14 +91,14 @@ async function grantedMore() {
 function syncMore() {
   return serial(async () => {
     const want = await grantedMore();
-    let have = [];
-    try { const r = await api.scripting.getRegisteredContentScripts({ ids: [MORE_ID] }); have = r.length ? r[0].matches : []; } catch (e) { have = []; }
+    let have = [];   // 1.6: a registration kept from an older version has an older list of files: register again
+    try { const r = await api.scripting.getRegisteredContentScripts({ ids: [MORE_ID] }); have = r.length ? (sameFiles(r[0]) ? r[0].matches : ['old']) : []; } catch (e) { have = []; }
     if (want.join() === (have || []).join()) return { ok: true, sites: want.length };
     await api.scripting.unregisterContentScripts({ ids: [MORE_ID] }).catch(() => {});
     if (want.length) {
       try {
         await api.scripting.registerContentScripts([{
-          id: MORE_ID, matches: want, js: ['lib/words.js', 'content/sites.js', 'content/shield.js'], css: ['content/shield.css'],
+          id: MORE_ID, matches: want, js: PAGE_FILES, css: ['content/shield.css'],
           runAt: 'document_start', allFrames: false, persistAcrossSessions: true
         }]);
       } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200), sites: 0 }; }   // the window must say so, not show "on"
@@ -99,11 +119,14 @@ function syncEverywhere() {
     const [{ settings }, granted] = await Promise.all([api.storage.local.get('settings'), hasEverywhere()]);
     const want = granted && (settings || {}).everywhere !== false;
     let have = false;
-    try { have = (await api.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] })).length > 0; } catch (e) { have = false; }
+    try {
+      const r = await api.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] }); have = r.length > 0;
+      if (have && !sameFiles(r[0])) { await api.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] }); have = false; }
+    } catch (e) { have = false; }
     if (want && !have) {
       try {
         await api.scripting.registerContentScripts([{
-          id: SCRIPT_ID, matches: ['<all_urls>'], excludeMatches: MAIN_SITES.concat(GOOGLE, MORE_SITES.tiktok, MORE_SITES.instagram), js: ['lib/words.js', 'content/sites.js', 'content/shield.js'], css: ['content/shield.css'],
+          id: SCRIPT_ID, matches: ['<all_urls>'], excludeMatches: MAIN_SITES.concat(GOOGLE, MORE_SITES.tiktok, MORE_SITES.instagram), js: PAGE_FILES, css: ['content/shield.css'],
           runAt: 'document_start', allFrames: false, persistAcrossSessions: true
         }]);
       } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200), active: false }; }
@@ -120,13 +143,14 @@ api.storage.onChanged.addListener((c, area) => { if (area === 'local' && ((c.set
 async function info() {
   const [granted, { stats, installedAt }] = await Promise.all([hasEverywhere(), api.storage.local.get(['stats', 'installedAt'])]);
   const wk = weekKey(); const w = stats && stats.week;
-  return { ok: true, everywhereGranted: granted, total: (stats && stats.total) || 0, week: w && w.k === wk ? w.n : 0, installedAt: installedAt || 0 };
+  return { ok: true, everywhereGranted: granted, total: (stats && stats.total) || 0, week: w && w.k === wk ? w.n : 0, by: (stats && stats.by) || {}, installedAt: installedAt || 0 };
 }
 
 /* ---------------- messages ---------------- */
 api.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || sender.id !== api.runtime.id) return false;
-  if (msg.type === 'pss:hidden') { addHidden(sender.tab && sender.tab.id, msg.n); return false; }
+  if (msg.type === 'pss:awake') { face(); return false; }
+  if (msg.type === 'pss:hidden') { addHidden(sender.tab && sender.tab.id, msg.n, msg.by); return false; }
   const fn = {
     'pss:info': () => info(),
     'pss:sync': () => syncEverywhere(),
@@ -156,8 +180,7 @@ async function addWords(text) {
   if (words.length < 2) return { ok: false };
   return serial(async () => {
     const { settings } = await api.storage.local.get('settings');
-    const s = Object.assign({}, DEFAULT_SETTINGS, settings || {});
-    const list = Array.isArray(s.shields) ? s.shields.slice() : DEFAULT_SETTINGS.shields.slice();
+    const s = SS.settingsOf(settings); const list = s.shields.slice();
     let sh = list.find((x) => !x.preset);
     if (!sh) { sh = { id: 'mine-' + Date.now().toString(36), label: api.i18n.getMessage('my_words') || 'My words', title: '', names: '', words: '', mode: 'everything', action: 'blur', on: true }; list.push(sh); }
     const have = String(sh.words || '').split('\n').filter(Boolean);
@@ -192,10 +215,11 @@ async function reportWrong(tab) {
   await api.tabs.create({ url: ISSUES + '?title=' + encodeURIComponent('[wrong blur] report') + '&body=' + encodeURIComponent(hint) }).catch(() => {});
 }
 
+const shortVersion = (v) => String(v || '').split('.').slice(0, 2).join('.');
 api.runtime.onInstalled.addListener(async (d) => {
   makeMenu();
   const { settings } = await api.storage.local.get('settings');
-  const merged = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+  const merged = SS.settingsOf(settings);
   /* A "protect until" date that had already passed before this update must not switch the whole protection off without a word: it is dropped. */
   const updated = d.reason === 'update' || (d.reason === 'install' && !!settings);   // data already there = an update, even when the browser calls it an install
   if (updated && merged.protectUntil && Date.now() > Date.parse(merged.protectUntil + 'T23:59:59')) merged.protectUntil = '';
@@ -204,6 +228,8 @@ api.runtime.onInstalled.addListener(async (d) => {
   // 1.5.0: the day of the first install, kept on this device only (shown in the copied problem report as "days since install")
   // (an update from 1.4 has no real install day: it stays unknown and the report says "?")
   if (d.reason === 'install' && !settings) await api.storage.local.set({ installedAt: Date.now() });
+  // 1.6: a note for the window: "what is new" once after an update from an older version (never after a first install)
+  if (updated && shortVersion(d.previousVersion) !== shortVersion(api.runtime.getManifest().version)) await api.storage.local.set({ fresh: { v: shortVersion(api.runtime.getManifest().version), seen: false, off: [] } });
   dropOldLicense();
   syncEverywhere();
   syncMore();

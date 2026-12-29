@@ -1,9 +1,6 @@
 {
  "extDesc": {
-  "message": "Bloquea spoilers de GTA 6, juegos, series y anime en YouTube, Reddit y X. Gratis, nada sale de tu navegador."
- },
- "tagline": {
-  "message": "¿Esperas GTA VI o una nueva temporada? Sin spoilers."
+  "message": "Bloquea spoilers de películas, series, juegos y anime en YouTube, Reddit y X. También GTA 6. Gratis, nada sale del navegador."
  },
  "main_switch": {
   "message": "Protección sí o no"
@@ -54,7 +51,7 @@
   "message": "Tapa todo sobre el tema, incluso tráileres y noticias."
  },
  "adv_title": {
-  "message": "Avanzado"
+  "message": "Ajustes"
  },
  "card_tune": {
   "message": "Ajustar"
@@ -66,25 +63,16 @@
   "message": "Pausa 5 min"
  },
  "btn_resume": {
-  "message": "Reanudar ya"
+  "message": "Reanudar"
  },
  "btn_site_off": {
-  "message": "Desactivar en este sitio"
+  "message": "Aquí no"
  },
  "btn_site_on": {
-  "message": "Activar en este sitio"
- },
- "st_off": {
-  "message": "La protección está desactivada."
- },
- "st_paused": {
-  "message": "En pausa hasta las {0}."
- },
- "st_site_off": {
-  "message": "Desactivado en este sitio."
+  "message": "Activar aquí"
  },
  "st_not_here": {
-  "message": "Esta página no está protegida."
+  "message": "Abre YouTube, Reddit o X."
  },
  "hidden_total_one": {
   "message": "spoiler oculto"
@@ -108,7 +96,7 @@
   "message": "Dejar una reseña"
  },
  "report_btn": {
-  "message": "¿Algo va mal? Escríbeme"
+  "message": "Escríbeme"
  },
  "privacy_line": {
   "message": "El texto se revisa en tu navegador. No se envía nada."
@@ -117,34 +105,13 @@
   "message": "Sin relación con Rockstar Games ni Take-Two Interactive."
  },
  "w_title": {
-  "message": "Estás protegido."
+  "message": "Hola, soy MUTE. Ahora vigilo yo"
  },
  "w_sub": {
-  "message": "Spoiler Blocker ya difumina los spoilers de GTA VI en YouTube, Reddit y X. Haz clic dos veces en un bloque difuminado para verlo. Cualquier otro juego, serie, película o anime se añade desde el botón de la barra."
- },
- "w_s1_t": {
-  "message": "Difuminar, no borrar"
- },
- "w_s1": {
-  "message": "Vídeos, publicaciones, comentarios y sugerencias de búsqueda que pueden destripar el juego se difuminan en su sitio."
- },
- "w_s2_t": {
-  "message": "Dos clics para mirar"
- },
- "w_s2": {
-  "message": "El primer clic avisa, el segundo muestra. Nada de spoilers por pasar el ratón."
- },
- "w_s3_t": {
-  "message": "Tus reglas"
- },
- "w_s3": {
-  "message": "Añade una serie, película o anime. Selecciona cualquier texto y usa clic derecho «Ocultar como spoiler». Pausa 10 minutos o apágalo en un sitio."
+  "message": "Debajo de esta tapa hay un spoiler. Intenta abrirla: hacen falta dos clics, así que nunca pasa sin querer."
  },
  "w_pin": {
-  "message": "Consejo: fija Spoiler Blocker en la barra para ver el contador y añadir qué proteger en un clic."
- },
- "w_private_t": {
-  "message": "Privado desde el diseño"
+  "message": "Tenme a mano"
  },
  "w_private": {
   "message": "Lee el texto de las páginas de YouTube, Reddit y X en tu navegador y no lo envía a ningún sitio. Sin cuenta, sin analíticas, sin anuncios."
@@ -162,31 +129,13 @@
   "message": "Mis palabras"
  },
  "shields_title": {
-  "message": "Qué proteger"
+  "message": "Lo que vigilo"
  },
  "shields_none": {
-  "message": "Todavía no hay nada protegido. Añade un juego, serie, película o anime."
- },
- "add_shield": {
-  "message": "+ Añadir juego, serie, película o anime"
- },
- "add_close": {
-  "message": "Cerrar"
- },
- "search_presets": {
-  "message": "Buscar en las listas listas"
+  "message": "Nada todavía. Escribe un título abajo."
  },
  "lib_added": {
   "message": "añadido"
- },
- "lib_nothing": {
-  "message": "No está en las listas. Añádelo tú abajo."
- },
- "custom_title": {
-  "message": "O añade el tuyo"
- },
- "custom_name_ph": {
-  "message": "Título, p. ej. Severance"
  },
  "custom_names_ph": {
   "message": "Personajes y lugares, uno por línea (opcional)"
@@ -197,23 +146,11 @@
  "custom_words_ph": {
   "message": "Palabras ocultadas con clic derecho"
  },
- "custom_add": {
-  "message": "Añadir"
- },
- "custom_need_title": {
-  "message": "Escribe primero el título."
- },
  "shields_max": {
   "message": "Ese es el máximo de escudos."
  },
- "shield_switch": {
-  "message": "Activar o desactivar este escudo"
- },
  "shield_edit": {
-  "message": "Editar palabras"
- },
- "shield_done": {
-  "message": "Listo"
+  "message": "Título"
  },
  "shield_delete": {
   "message": "Eliminar"
@@ -244,15 +181,6 @@
  },
  "kind_custom": {
   "message": "Propio"
- },
- "shield_more": {
-  "message": "Más"
- },
- "more_hint": {
-  "message": "Deja vacío lo que no necesites."
- },
- "more_upto": {
-  "message": "Vi hasta el episodio / capítulo"
  },
  "more_release": {
   "message": "Día de estreno (ocultar todo hasta entonces)"
@@ -336,10 +264,7 @@
   "message": "Ocultar siempre a estos autores"
  },
  "st_empty_title": {
-  "message": "Aquí no hay nada que ocultar."
- },
- "st_empty_sub": {
-  "message": "Desliza tranquilo."
+  "message": "Todo tranquilo"
  },
  "week_line": {
   "message": "Esta semana: {0} · en total: {1}"
@@ -365,23 +290,8 @@
  "card_foot": {
   "message": "gratis, 0 solicitudes de red"
  },
- "hero_armed": {
-  "message": "tapado"
- },
- "hero_armed_label": {
-  "message": "Un clic lo arma."
- },
- "hero_armed_line": {
-  "message": "Haz clic otra vez para ver cómo funciona."
- },
- "hero_open": {
-  "message": "abierto"
- },
- "all_time": {
-  "message": "en total"
- },
  "brand_name": {
-  "message": "Mostrar el nombre «Shield» en la tapa"
+  "message": "Mostrar a MUTE en la tapa"
  },
  "yt_check": {
   "message": "Comprobar en YouTube"
@@ -461,20 +371,194 @@
  "relay_title": {
   "message": "Próximos estrenos"
  },
- "relay_today": {
-  "message": "hoy"
- },
- "relay_hint": {
-  "message": "Tus listas ya no esperan ningún estreno. Activa el siguiente con un clic."
- },
  "share_hint": {
   "message": "¿Conoces a alguien que odia los spoilers? Pásale el enlace."
  },
  "extName": {
-  "message": "Bloqueador de spoilers — Pure Mute para juegos, series y anime"
+  "message": "Bloqueador de spoilers — Pure Mute para películas, series, juegos y anime"
  },
  "extNameShort": {
   "message": "Bloqueador de spoilers — Pure Mute"
+ },
+ "pl_show": {
+  "message": "Haz clic para mostrar"
+ },
+ "pl_show_s": {
+  "message": "mostrar"
+ },
+ "pl_again": {
+  "message": "haz clic otra vez"
+ },
+ "pl_sure": {
+  "message": "¿Seguro?"
+ },
+ "pl_sure_s": {
+  "message": "Puede haber un spoiler. Haz clic otra vez."
+ },
+ "pl_ep": {
+  "message": "Episodio {0}. Vas por el {1}"
+ },
+ "pl_seen": {
+  "message": "Ya visto"
+ },
+ "pl_back": {
+  "message": "Volver a ocultar"
+ },
+ "pl_out": {
+  "message": "estreno {0}"
+ },
+ "pl_comments": {
+  "message": "Comentarios: {0}"
+ },
+ "pl_author": {
+  "message": "Un autor de tu lista"
+ },
+ "pl_lang": {
+  "message": "es"
+ },
+ "add_ph": {
+  "message": "Película, serie, juego o anime"
+ },
+ "add_own": {
+  "message": "Añadir «{0}»"
+ },
+ "turn_on": {
+  "message": "Activar"
+ },
+ "turn_off": {
+  "message": "Desactivar"
+ },
+ "h_off": {
+  "message": "Protección apagada"
+ },
+ "h_off_s": {
+  "message": "Los spoilers se ven en todas partes."
+ },
+ "h_paused": {
+  "message": "En pausa hasta las {0}"
+ },
+ "h_paused_s": {
+  "message": "Ahora los spoilers se ven."
+ },
+ "h_site": {
+  "message": "Aquí apagado"
+ },
+ "h_site_s": {
+  "message": "Spoilers visibles: {0}."
+ },
+ "h_none": {
+  "message": "Aquí no estoy"
+ },
+ "h_clean_s": {
+  "message": "No hay spoilers en esta página."
+ },
+ "news_title": {
+  "message": "Novedades en {0}"
+ },
+ "news_mute": {
+  "message": "MUTE vigila ahora los spoilers"
+ },
+ "news_episode": {
+  "message": "Marca tu episodio: los siguientes quedan ocultos"
+ },
+ "news_keep": {
+  "message": "Los tráileres pueden quedar visibles"
+ },
+ "news_ok": {
+  "message": "Entendido"
+ },
+ "sub_ep": {
+  "message": "Episodio {0}"
+ },
+ "sub_se": {
+  "message": "Temporada {0}, episodio {1}"
+ },
+ "btn_mark": {
+  "message": "Mi episodio"
+ },
+ "plus_title": {
+  "message": "Un episodio más visto"
+ },
+ "btn_done": {
+  "message": "Vista"
+ },
+ "btn_played": {
+  "message": "Terminado"
+ },
+ "btn_return": {
+  "message": "Recuperar"
+ },
+ "bye_t": {
+  "message": "Ya puedes verlo todo"
+ },
+ "bye_n": {
+  "message": "Spoilers que te he ocultado: {0}"
+ },
+ "done_box": {
+  "message": "Terminados: {0}"
+ },
+ "seen_to": {
+  "message": "Visto hasta"
+ },
+ "f_season": {
+  "message": "temporada"
+ },
+ "f_episode": {
+  "message": "episodio o capítulo"
+ },
+ "keep_title": {
+  "message": "Dejar visible"
+ },
+ "keep_trailers": {
+  "message": "Tráileres"
+ },
+ "keep_news": {
+  "message": "Noticias y reparto"
+ },
+ "keep_memes": {
+  "message": "Memes"
+ },
+ "keep_ph": {
+  "message": "tu palabra"
+ },
+ "keep_hint": {
+  "message": "Si al lado pone «final» o «quién muere», lo tapo igual."
+ },
+ "help_title": {
+  "message": "¿Algo va mal?"
+ },
+ "w_secret": {
+  "message": "Un spoiler muy importante"
+ },
+ "w_joke": {
+  "message": "Spoiler: ahora estás a salvo"
+ },
+ "w_joke_s": {
+  "message": "Así tapo los spoilers en YouTube, Reddit y X."
+ },
+ "w_pick": {
+  "message": "¿Qué esperas o qué estás viendo?"
+ },
+ "w_pick_s": {
+  "message": "Márcalo y empiezo enseguida. Luego puedes cambiarlo todo en la ventana."
+ },
+ "w_sum": {
+  "message": "Vigilo: {0}"
+ },
+ "w_pin_s": {
+  "message": "Pulsa la pieza de puzle del navegador y luego la chincheta junto a mi nombre. Verás cuántos spoilers he pillado."
+ },
+ "pl_not": {
+  "message": "No es spoiler"
+ },
+ "pl_not_ok": {
+  "message": "Entendido, no lo tapo más"
+ },
+ "not_list": {
+  "message": "Marcados «no es spoiler»: {0}"
+ },
+ "not_clear": {
+  "message": "Olvidarlos"
  },
  "support_link": {
   "message": "☕ Apoyar"

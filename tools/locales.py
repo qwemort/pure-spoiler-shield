@@ -1910,6 +1910,10 @@ locales_140.apply(L, PLURALS, PLURAL_BASES)
 import locales_150, locales_150_tr
 locales_150_tr.apply(L)
 locales_150.apply(L)
+import locales_160
+locales_160.apply(L)
+import locales_160_win
+locales_160_win.apply(L)
 # 1.5.1: «☕ Support» — Buy Me a Coffee (Anton 01.12). A plain link, nothing is sent; free stays free.
 SUPPORT_151 = {'en': '☕ Support', 'ru': '☕ Поддержать', 'uk': '☕ Підтримати', 'pl': '☕ Wesprzyj', 'de': '☕ Unterstützen', 'fr': '☕ Soutenir',
                'es': '☕ Apoyar', 'pt_BR': '☕ Apoiar', 'it': '☕ Sostieni', 'tr': '☕ Destekle', 'ja': '☕ 応援する', 'ko': '☕ 후원하기', 'zh_CN': '☕ 支持'}
@@ -1954,7 +1958,7 @@ def main():
             if sorted(set(re.findall(r'\{\d+\}', v))) != sorted(set(re.findall(r'\{\d+\}', ref))) and not (base in PLURAL_BASES):
                 errors.append(f'{lang}.{k}: placeholders differ')
         if len(d.get('extDesc', '')) > 132: errors.append(f'{lang}: extDesc {len(d["extDesc"])} > 132')
-        if d.get('extDesc') != locales_150.DESC[lang]: errors.append(f'{lang}: extDesc is not the one from locales_150.DESC (an older block overrode it)')
+        if d.get('extDesc') != locales_160_win.DESC[lang]: errors.append(f'{lang}: extDesc is not the one from locales_160_win.DESC (an older block overrode it)')
         if len(d.get('extName', '')) > 75 or len(d.get('extNameShort', '')) > 45: errors.append(f'{lang}: name too long (Chrome 75 / Firefox 45)')
     if errors: print('\n'.join(errors)); sys.exit(1)
     for lang, d in L.items():

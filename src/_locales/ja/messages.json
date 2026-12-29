@@ -1,9 +1,6 @@
 {
  "extDesc": {
-  "message": "YouTube・Reddit・XでGTA 6、ゲーム、ドラマ、アニメのネタバレをブロック。無料で、データはブラウザの外に出ません。"
- },
- "tagline": {
-  "message": "GTA VI や新シーズンを待っている？ネタバレを避けよう。"
+  "message": "YouTube・Reddit・Xで映画、ドラマ、ゲーム、アニメのネタバレをブロック。GTA 6も対応。無料で、データは外に出ません。"
  },
  "main_switch": {
   "message": "保護のオン/オフ"
@@ -54,37 +51,28 @@
   "message": "予告編やニュースも含め、関連するものすべてを隠します。"
  },
  "adv_title": {
-  "message": "詳細設定"
+  "message": "設定"
  },
  "card_tune": {
-  "message": "調整"
+  "message": "設定"
  },
  "comments_toggle": {
   "message": "守っている作品の動画や投稿のコメントを折りたたむ"
  },
  "btn_pause": {
-  "message": "5 分停止"
+  "message": "5分休止"
  },
  "btn_resume": {
-  "message": "今すぐ再開"
+  "message": "再開"
  },
  "btn_site_off": {
-  "message": "このサイトでオフ"
+  "message": "ここではオフ"
  },
  "btn_site_on": {
-  "message": "このサイトでオン"
- },
- "st_off": {
-  "message": "保護はオフです。"
- },
- "st_paused": {
-  "message": "{0} まで停止中。"
- },
- "st_site_off": {
-  "message": "このサイトではオフです。"
+  "message": "ここでオン"
  },
  "st_not_here": {
-  "message": "このページは保護されていません。"
+  "message": "YouTube、Reddit、Xを開いてください。"
  },
  "hidden_total_other": {
   "message": "件のネタバレを非表示"
@@ -102,7 +90,7 @@
   "message": "レビューを書く"
  },
  "report_btn": {
-  "message": "問題がありますか？ご連絡ください"
+  "message": "メールを送る"
  },
  "privacy_line": {
   "message": "文字はブラウザの中で確認され、どこにも送信されません。"
@@ -111,34 +99,13 @@
   "message": "Rockstar Games および Take-Two Interactive とは関係ありません。"
  },
  "w_title": {
-  "message": "保護されています。"
+  "message": "やあ、MUTEだよ。今から見張るね"
  },
  "w_sub": {
-  "message": "Spoiler Blocker が YouTube、Reddit、X の GTA VI のネタバレをぼかすようになりました。ぼかしたブロックを2回クリックすると見られます。ほかのゲーム、ドラマ、映画、アニメはツールバーのボタンから追加できます。"
- },
- "w_s1_t": {
-  "message": "消さずにぼかす"
- },
- "w_s1": {
-  "message": "ゲームのネタバレになりそうな動画、投稿、コメント、検索候補をその場でぼかします。"
- },
- "w_s2_t": {
-  "message": "見るには 2 クリック"
- },
- "w_s2": {
-  "message": "1 回目で警告、2 回目で表示。マウスを乗せただけでネタバレされることはありません。"
- },
- "w_s3_t": {
-  "message": "自分のルール"
- },
- "w_s3": {
-  "message": "ドラマ、映画、アニメを追加。テキストを選んで右クリック「ネタバレとして隠す」。10分間の一時停止やサイトごとのオフも。"
+  "message": "このカバーの下にネタバレがあります。開いてみてください。2回クリックが必要なので、うっかり開くことはありません。"
  },
  "w_pin": {
-  "message": "ヒント：Spoiler Blocker をツールバーに固定すると、カウンターを確認でき、守る作品をワンクリックで追加できます。"
- },
- "w_private_t": {
-  "message": "プライバシー重視"
+  "message": "ツールバーに固定してね"
  },
  "w_private": {
   "message": "YouTube・Reddit・X のページの文字をブラウザ内で読むだけで、どこにも送信しません。アカウント、解析、広告はありません。"
@@ -156,31 +123,13 @@
   "message": "自分のワード"
  },
  "shields_title": {
-  "message": "守る作品"
+  "message": "見張り中"
  },
  "shields_none": {
-  "message": "まだ何も守っていません。ゲーム、ドラマ、映画、アニメを追加してください。"
- },
- "add_shield": {
-  "message": "+ ゲーム、ドラマ、映画、アニメを追加"
- },
- "add_close": {
-  "message": "閉じる"
- },
- "search_presets": {
-  "message": "用意されたリストを検索"
+  "message": "まだありません。下にタイトルを入力。"
  },
  "lib_added": {
   "message": "追加済み"
- },
- "lib_nothing": {
-  "message": "リストにありません。下で自分で追加できます。"
- },
- "custom_title": {
-  "message": "または自分で追加"
- },
- "custom_name_ph": {
-  "message": "タイトル（例：セヴェランス）"
  },
  "custom_names_ph": {
   "message": "登場人物や場所、1行に1つ（任意）"
@@ -191,23 +140,11 @@
  "custom_words_ph": {
   "message": "右クリックで隠したワード"
  },
- "custom_add": {
-  "message": "追加"
- },
- "custom_need_title": {
-  "message": "先にタイトルを入力してください。"
- },
  "shields_max": {
   "message": "シールドの上限に達しました。"
  },
- "shield_switch": {
-  "message": "このシールドのオン/オフ"
- },
  "shield_edit": {
-  "message": "ワードを編集"
- },
- "shield_done": {
-  "message": "完了"
+  "message": "タイトル"
  },
  "shield_delete": {
   "message": "削除"
@@ -238,15 +175,6 @@
  },
  "kind_custom": {
   "message": "自分で追加"
- },
- "shield_more": {
-  "message": "その他"
- },
- "more_hint": {
-  "message": "不要な項目は空欄のままで大丈夫です。"
- },
- "more_upto": {
-  "message": "視聴済みの話数 / 章"
  },
  "more_release": {
   "message": "公開日（その日まですべて隠す）"
@@ -330,10 +258,7 @@
   "message": "この投稿者は常に隠す"
  },
  "st_empty_title": {
-  "message": "ここに隠すものはありません。"
- },
- "st_empty_sub": {
-  "message": "安心してスクロールできます。"
+  "message": "静かです"
  },
  "week_line": {
   "message": "今週: {0} · 合計: {1}"
@@ -359,23 +284,8 @@
  "card_foot": {
   "message": "無料・ネットワーク通信 0"
  },
- "hero_armed": {
-  "message": "非表示"
- },
- "hero_armed_label": {
-  "message": "1回クリックで準備完了。"
- },
- "hero_armed_line": {
-  "message": "もう一度クリックすると仕組みがわかります。"
- },
- "hero_open": {
-  "message": "表示"
- },
- "all_time": {
-  "message": "合計"
- },
  "brand_name": {
-  "message": "カバーに「Shield」の名前を表示"
+  "message": "カバーにMUTEを表示"
  },
  "yt_check": {
   "message": "YouTubeで確認"
@@ -452,20 +362,194 @@
  "relay_title": {
   "message": "もうすぐ公開"
  },
- "relay_today": {
-  "message": "今日"
- },
- "relay_hint": {
-  "message": "今のリストに公開待ちの作品はありません。次の作品をワンクリックでオンに。"
- },
  "share_hint": {
   "message": "ネタバレが苦手な友だちにリンクを送ろう。"
  },
  "extName": {
-  "message": "ネタバレブロッカー — Pure Mute（ゲーム・ドラマ・アニメ）"
+  "message": "ネタバレブロッカー — Pure Mute（映画・ドラマ・ゲーム・アニメ）"
  },
  "extNameShort": {
   "message": "ネタバレブロッカー — Pure Mute"
+ },
+ "pl_show": {
+  "message": "クリックで表示"
+ },
+ "pl_show_s": {
+  "message": "表示"
+ },
+ "pl_again": {
+  "message": "もう一度クリック"
+ },
+ "pl_sure": {
+  "message": "本当に見る？"
+ },
+ "pl_sure_s": {
+  "message": "ネタバレかもしれません。もう一度クリックで表示。"
+ },
+ "pl_ep": {
+  "message": "第{0}話（視聴済みは第{1}話まで）"
+ },
+ "pl_seen": {
+  "message": "もう見た"
+ },
+ "pl_back": {
+  "message": "もう一度隠す"
+ },
+ "pl_out": {
+  "message": "{0}公開"
+ },
+ "pl_comments": {
+  "message": "コメント：{0}"
+ },
+ "pl_author": {
+  "message": "いつも隠す投稿者"
+ },
+ "pl_lang": {
+  "message": "ja"
+ },
+ "add_ph": {
+  "message": "映画、ドラマ、ゲーム、アニメ"
+ },
+ "add_own": {
+  "message": "「{0}」を追加"
+ },
+ "turn_on": {
+  "message": "オンにする"
+ },
+ "turn_off": {
+  "message": "オフにする"
+ },
+ "h_off": {
+  "message": "保護はオフ"
+ },
+ "h_off_s": {
+  "message": "ネタバレはどこでも見えます。"
+ },
+ "h_paused": {
+  "message": "{0}まで休止中"
+ },
+ "h_paused_s": {
+  "message": "今はネタバレが見えます。"
+ },
+ "h_site": {
+  "message": "ここではオフ"
+ },
+ "h_site_s": {
+  "message": "{0} ではネタバレが見えます。"
+ },
+ "h_none": {
+  "message": "このページにはいません"
+ },
+ "h_clean_s": {
+  "message": "このページにネタバレはありません。"
+ },
+ "news_title": {
+  "message": "{0} の新機能"
+ },
+ "news_mute": {
+  "message": "MUTEがネタバレを見張ります"
+ },
+ "news_episode": {
+  "message": "見た話数を記録、先の話は隠れます"
+ },
+ "news_keep": {
+  "message": "予告編は表示したままにできます"
+ },
+ "news_ok": {
+  "message": "わかった"
+ },
+ "sub_ep": {
+  "message": "第{0}話"
+ },
+ "sub_se": {
+  "message": "シーズン{0} 第{1}話"
+ },
+ "btn_mark": {
+  "message": "何話まで？"
+ },
+ "plus_title": {
+  "message": "もう1話見た"
+ },
+ "btn_done": {
+  "message": "見終わった"
+ },
+ "btn_played": {
+  "message": "クリアした"
+ },
+ "btn_return": {
+  "message": "元に戻す"
+ },
+ "bye_t": {
+  "message": "もう全部見ても大丈夫"
+ },
+ "bye_n": {
+  "message": "隠したネタバレ：{0}件"
+ },
+ "done_box": {
+  "message": "見終わった：{0}"
+ },
+ "seen_to": {
+  "message": "ここまで見た"
+ },
+ "f_season": {
+  "message": "シーズン"
+ },
+ "f_episode": {
+  "message": "話数"
+ },
+ "keep_title": {
+  "message": "表示したままにする"
+ },
+ "keep_trailers": {
+  "message": "予告編"
+ },
+ "keep_news": {
+  "message": "ニュースとキャスト"
+ },
+ "keep_memes": {
+  "message": "ミーム"
+ },
+ "keep_ph": {
+  "message": "好きな言葉"
+ },
+ "keep_hint": {
+  "message": "「結末」「死亡」などがあれば、それでも隠します。"
+ },
+ "help_title": {
+  "message": "困ったときは"
+ },
+ "w_secret": {
+  "message": "とても大事なネタバレ"
+ },
+ "w_joke": {
+  "message": "ネタバレ：もう安心です"
+ },
+ "w_joke_s": {
+  "message": "YouTube、Reddit、Xのネタバレはこうやって隠します。"
+ },
+ "w_pick": {
+  "message": "何を待ってる？何を見てる？"
+ },
+ "w_pick_s": {
+  "message": "選んだらすぐ始めます。あとでウィンドウから変更できます。"
+ },
+ "w_sum": {
+  "message": "見張り中：{0}"
+ },
+ "w_pin_s": {
+  "message": "ブラウザのパズルのアイコンを押して、名前の横のピンを押してください。止めたネタバレの数が見えます。"
+ },
+ "pl_not": {
+  "message": "ネタバレではない"
+ },
+ "pl_not_ok": {
+  "message": "了解、もう隠しません"
+ },
+ "not_list": {
+  "message": "「ネタバレではない」：{0}件"
+ },
+ "not_clear": {
+  "message": "忘れる"
  },
  "support_link": {
   "message": "☕ 応援する"

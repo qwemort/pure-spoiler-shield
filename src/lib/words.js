@@ -32,9 +32,20 @@
    * plain = true: only the cleaning (word lists, own words, search box).
    */
   SS.normalize = function (s, plain) {
-    const n = plainNorm(s);
-    return plain ? n : n + decoded(n);
+    const n = plainNorm(plain ? s : String(s || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/(\d)[.,]\d{1,2}(?=\s?(?:[kmb](?![a-z])|тыс|тис|млн|mln|mio|tys))/gi, '$1'));        // "Episode 1,195" is one number, "1.2M views" too
+    if (plain) return n;
+    const out = n + decoded(n); keepSigns(String(s || ''), out); return out;
   };
+  /* The cleaned text has no signs, but "1-3" is a range and "24:10" is the length of a video: what stood between the numbers is kept
+     aside for the reading of episodes (only for the last few hundred texts with such signs). */
+  const signs = new Map();
+  function keepSigns(raw, norm) {
+    if (!/\d\s*[-–—~〜～&+/]\s*\d|\d:\d\d|#\d/.test(raw)) { if (signs.size) signs.delete(norm); return; }
+    const row = new Set(); const clock = new Set(); const hash = new Set(); for (const m of raw.matchAll(/#(\d{1,4})(?!\d)/g)) hash.add(+m[1]);
+    for (const m of raw.matchAll(/(\d{1,5})(?=\s*[-–—~〜～&+/]\s*(\d{1,5}))/g)) row.add(+m[1] + ' ' + +m[2]);
+    for (const m of raw.matchAll(/(?<![\d:])\d{1,2}:\d\d(?::\d\d)?(?![\d:])/g)) clock.add(m[0].replace(/:/g, ' '));
+    signs.delete(norm); signs.set(norm, { row, clock, hash }); if (signs.size > 300) signs.delete(signs.keys().next().value);
+  }
   const CJK = /[぀-ヿ㐀-鿿가-힯ᄀ-ᇿ㄰-㆏]/;   // Hangul syllables become jamo after NFKD — those count as CJK too (Korean particles stick to words)
 
   // Cyrillic letters that look like Latin ones (and back): "gtа 6" typed with a Russian а, "спойлeр" with a Latin e
@@ -108,10 +119,28 @@
     }
     return { words: Array.from(new Set(words)), cjk: Array.from(new Set(cjk)) };
   }
-  /** First matching entry, or ''. Latin/Cyrillic entries match whole words; CJK entries match anywhere. */
+  /*
+   * 1.6: a list is searched by the words of the TEXT, not by every entry of the list: each set has an index
+   * "first word → its entries", so a title is checked in the time of its own length, however many lists are on.
+   */
+  function indexOf(words) {
+    const idx = new Map();
+    for (const w of words) { const k = w.split(' ', 1)[0]; const e = idx.get(k); if (e) e.push(w); else idx.set(k, [w]); }
+    return idx;
+  }
+  let lastNorm = null; let lastTokens = null; let lastCJK = false;       // one text is checked against many lists in a row: its words are cut once
+  function read(norm) { if (norm !== lastNorm) { lastNorm = norm; lastTokens = Array.from(new Set(norm.split(' '))); lastCJK = CJK.test(norm); } }
+  /** A matching entry, or ''. Latin/Cyrillic entries match whole words; CJK entries match anywhere. */
   function find(set, norm) {
-    for (const w of set.words) if (norm.includes(' ' + w + ' ')) return w;
-    for (const w of set.cjk) if (norm.includes(w)) return w;
+    read(norm);
+    if (set.words.length) {
+      const idx = set.idx || (set.idx = indexOf(set.words));
+      for (const t of lastTokens) {
+        const e = t && idx.get(t);
+        if (e) for (const w of e) if (w === t || norm.includes(' ' + w + ' ')) return w;
+      }
+    }
+    if (lastCJK) for (const w of set.cjk) if (norm.includes(w)) return w;      // a CJK entry cannot be in a text without such letters
     return '';
   }
   SS.compile = compile;
@@ -258,23 +287,201 @@
   const EP_BEFORE = new RegExp(' (\\d{1,5}) (?:' + EP_WORDS + ')(?= )', 'g');
   const EP_SE = / s\d{1,2} ?e(\d{1,4})(?= )/g;
   // Hangul is decomposed by normalize() (NFKD), so the Korean suffixes are decomposed here too
-  const EP_CJK = new RegExp('第\\s?(\\d{1,5})\\s?[話话集章回]|(\\d{1,5})\\s?(?:話|话|集|章|' + ['화', '편', '회'].map((x) => x.normalize('NFKD')).join('|') + ')', 'g');
+  const EP_CJK = new RegExp('第\\s?(\\d{1,5})\\s?[話话集章回]|(\\d{1,5})\\s?(?:話|话|集|章|' + ['화', '편', '회'].map((x) => x.normalize('NFKD')).join('|') + ')|(?:' + plainNorm('エピソード').trim() + '|' + '에피소드'.normalize('NFKD') + ') ?(\\d{1,4})|第 ?([一二三四五六七八九十]{1,3}) ?[話话集回]', 'g');
+  /** 三 → 3, 十二 → 12, 二十四 → 24. */
+  function cnNumber(x) { if (!x) return 0; const d = '〇一二三四五六七八九'; const [a, b] = x.split('十'); return b === undefined ? d.indexOf(x) : (a ? d.indexOf(a) : 1) * 10 + (b ? d.indexOf(b) : 0); }
   SS.episodes = function (norm, titles) {
     const out = [];
     const add = (x) => { const n = parseInt(x, 10); if (n > 0 && n < 100000) out.push(n); };
     for (const re of [EP_AFTER, EP_BEFORE, EP_SE]) { re.lastIndex = 0; for (let m = re.exec(norm); m; m = re.exec(norm)) add(m[1]); }
-    EP_CJK.lastIndex = 0; for (let m = EP_CJK.exec(norm); m; m = EP_CJK.exec(norm)) add(m[1] || m[2]);
-    if (titles) {
-      for (const w of titles.words) {
-        if (/\d$/.test(w)) continue;                       // "gta 6", "dune 3": the number is the title
-        const at = norm.indexOf(' ' + w + ' ');
-        if (at < 0) continue;
-        const m = /^ (\d{2,5}) /.exec(norm.slice(at + w.length + 1));
-        if (m) { const n = +m[1]; if (n < 1900 || n > 2100) add(m[1]); }   // not a year
-      }
+    EP_CJK.lastIndex = 0; for (let m = EP_CJK.exec(norm); m; m = EP_CJK.exec(norm)) add(m[1] || m[2] || m[3] || cnNumber(m[4]));
+    return out.concat(afterTitle(norm, titles));
+  };
+  /** "<title> 1197": the number right after a title. */
+  function afterTitle(norm, titles) {
+    const out = [];
+    for (const w of titles ? titles.words : []) {
+      if (/\d$/.test(w)) continue;                         // "gta 6", "dune 3": the number is the title
+      const at = norm.indexOf(' ' + w + ' '); if (at < 0) continue;
+      const m = /^ (\d{2,5}) /.exec(norm.slice(at + w.length + 1)); const n = m ? +m[1] : 0;
+      if (n && (n < 1900 || n > 2100)) out.push(n);         // not a year
     }
     return out;
+  }
+
+  /*
+   * 1.6: seasons. "season 2 episode 5", "s2e5", "2x05", "2 сезон 1-8 серии", "2. Staffel 5. Folge", "second season", "Season II", "2期", "시즌 2".
+   * Read by the whole text, not word by word: in one text numbers stand either after their words ("season 2 episode 5") or before
+   * them ("2 сезон 5 серия"); the way that gives a number to more words wins, a tie goes to the habit of the language.
+   *   readEpisodes(norm, titles) → { refs: [{ s, e, u, doubt }], seasons, sure }
+   *     s = 0: the text does not say the season; u: it says "new season" without a number; doubt: a number next to the word that may
+   *     be something else; seasons: every season the text may name, sure: those it names for certain.
+   * What stays unclear is read both ways: a doubt covers, it never opens. Lengths and views ("24 minutes", "24:10") are not episodes.
+   */
+  const words1 = (l) => new Set(l.map((x) => plainNorm(x).trim()));
+  const SE_AFTER = words1(['season', 'seasons', 'staffel', 'staffeln', 'saison', 'saisons', 'temporada', 'temporadas', 'stagione', 'stagioni']);
+  const SE_BEFORE = words1(['сезон', 'сезона', 'сезоне', 'сезону', 'сезоны', 'сезонов', 'сезони', 'сезоні', 'сезонів', 'sezon', 'sezonu', 'sezonie', 'sezona', 'sezony', 'sezonun']);
+  const isSe = (x) => SE_AFTER.has(x) || SE_BEFORE.has(x);
+  const EP_MANY = 'episodes|eps|chapters|folgen|odcinki|episodi|episodios|capitulos|caps|kapiteln';        // "10 episodes" is a count, "episodes 1-3" are numbers
+  const MANY = new RegExp('^(?:' + EP_MANY + ')$'); const EP_WORD = new RegExp('^(?:' + plainNorm(EP_WORDS.replace(/\?/g, '')).trim().split(' ').join('|') + '|episode|eps|ep|chapter|серий|серій|серию|серией|cap|lepisode|lepisodio|' + EP_MANY + ')$');
+  const EP_BEFORE_W = /^(?:сер|эпиз|епіз|глав|розд|bolum)/;
+  const SE_CJK = new RegExp('(?:' + plainNorm('シーズン').trim() + '|' + plainNorm('시즌').trim() + ') ?(\\d{1,2})|第 ?(\\d{1,2}|[一二三四五六七八九]) ?[季期]|(\\d{1,2}) ?(?:[季期]|' + '기'.normalize('NFKD') + '(?= ))', 'g');
+  const SE_CN = '〇一二三四五六七八九'; const JOIN = new Set(['and', 'и', 'та', 'i', 'y', 'e', 'et', 'und', 've', 'to', 'по', 'до', 'do', 'bis', 'a']);
+  // "second season", "третий сезон", "Season II", "season two"
+  const SAID = new Map(); [
+    'first one i первый первая первого перший перша першого pierwszy pierwszego pierwsza erste ersten premiere premier primera primeira prima primo birinci ilk',
+    'second two ii второй вторая второго другий друга другого drugi drugiego druga zweite zweiten deuxieme seconde segunda seconda secondo ikinci',
+    'third three iii третий третья третьего третій третя третього trzeci trzeciego trzecia dritte dritten troisieme tercera terceira terza terzo ucuncu',
+    'fourth four iv четвертый четвёртый четвертая четвертого четвертий четверта czwarty czwartego czwarta vierte vierten quatrieme cuarta quarta quarto dorduncu',
+    'fifth five v пятый пятая пятого п’ятий п’ята п’ятого piąty piątego piąta fünfte fünften cinquieme quinta quinto besinci',
+    'sixth six vi шестой шестая шестого шостий шоста шостого szósty szóstego szósta sechste sechsten sixieme sexta sesta sesto altinci',
+    'seventh seven vii седьмой седьмая седьмого сьомий сьома сьомого siódmy siódmego siódma siebte siebten septieme septima setima settima yedinci',
+    'eighth eight viii восьмой восьмая восьмого восьмий восьма ósmy ósmego ósma achte achten huitieme octava oitava ottava sekizinci',
+    'ninth nine ix девятый девятая девятого дев’ятий дев’ята dziewiąty dziewiątego neunte neunten neuvieme novena nona dokuzuncu',
+    'tenth ten x десятый десятая десятого десятий десята dziesiąty dziesiątego zehnte zehnten dixieme decima onuncu',
+  ].forEach((l, i) => { for (const x of l.split(' ')) SAID.set(plainNorm(x).trim(), i + 1); });
+  const PART = words1(['part', 'pt', 'vol', 'volume', 'volumen', 'book', 'часть', 'части', 'частина', 'том', 'czesc', 'część', 'teil', 'partie', 'parte', 'tom', 'kisim']);
+  const AFTER_WORD = /^(?:i|ii|iii|iv|v|vi|vii|viii|ix|x|one|two|three|four|five|six|seven|eight|nine|ten|dos|tres)$/;      // "Season II", "season two"; before the word only "II сезон"
+  const NEW_ONE = words1(['new', 'final', 'last', 'next', 'latest', 'upcoming', 'новый', 'нового', 'новом', 'последний', 'последнего', 'финальный', 'финального', 'следующий', 'следующего', 'новий', 'останній', 'останнього', 'фінальний', 'наступний', 'nowy', 'nowego', 'ostatni', 'ostatniego', 'finałowy', 'neue', 'neuen', 'letzte', 'letzten', 'finale', 'nouvelle', 'derniere', 'nueva', 'ultima', 'nova', 'nuova', 'yeni', 'son']);
+  // lengths, views, ages: numbers of the site, not of the story
+  const UNIT = new RegExp(' \\d+[kmb]? (?:k |m |mln |mio |тыс |тис |млн |tys )?(?:' + ['views?', 'viewers', 'likes?', 'comments?', 'replies', 'points?', 'votes?', 'upvotes?', 'subscribers', 'sec(?:ond)?s?', 'min(?:ute)?s?', 'hrs?', 'hours?', 'days?', 'weeks?', 'months?', 'years?',
+    'просмотр\\S*', 'перегляд\\S*', 'лайк\\S*', 'лаик\\S*', 'комментар\\S*', 'коментар\\S*', 'сек(?:унд\\S{0,2})?', 'мин(?:ут\\S{0,2})?', 'хв(?:илин\\S{0,2})?', 'час(?:а|ов)?', 'года?', 'годин\\S{0,2}', 'дн(?:я|еи|еи|і|ів|ів)', 'день', 'недел\\S*', 'тижн\\S*', 'месяц\\S*', 'місяц\\S*', 'лет', 'рок\\S{0,2}',
+    'wyswietl\\S*', 'sekund\\S*', 'minut\\S*', 'godzin\\S*', 'dni', 'tygodni\\S*', 'miesiec\\S*', 'miesiac\\S*', 'lat', 'aufrufe', 'stunden?', 'tagen?', 'wochen?', 'monaten?', 'jahren?', 'vues', 'secondes?', 'heures?', 'jours?', 'semaines?', 'mois', 'ans', 'visualiza\\S*', 'visualizz\\S*', 'segundos', 'secondi', 'horas?', 'ore', 'dias?', 'semanas?', 'meses', 'anos?', 'giorn[oi]', 'settiman[ae]', 'mesi', 'anni', 'goruntuleme', 'saniye', 'dakika', 'saat', 'hafta', 'yil'].join('|') + ')(?= )', 'g');
+  const ORD = 'st|nd|rd|th|a|e|и|го|му|ша|га|та|я|ая|ои|ий|о|er|eme|ere'; const NUM = new RegExp('^(\\d{1,5})(' + ORD + ')?$'); const NTH = new RegExp('^\\d{1,3}(?:' + ORD + ')$'); const ORD_GAP = new RegExp(' (\\d{1,5}) (и|го|му|ша|га|та|я|ая|ои|о|st|nd|rd|th)(?= )', 'g');
+  const num = (x) => { const m = NUM.exec(x || ''); const n = m ? +m[1] : 0; return n >= 1900 && n <= 2100 ? 0 : n; };      // 2026 is a year
+  const numbered = new WeakMap();
+  /** "Kaiju No. 8", "9-1-1", "Edgerunners 2": the number is the title's own. "The Boys season 5" stays: that one is a season. */
+  function cutTitles(norm, titles) {
+    if (!titles) return norm;
+    let l = numbered.get(titles);
+    if (!l) { l = { words: titles.words.filter((w) => /\d/.test(w) && !w.split(' ').some((x) => /^s\d+$/.test(x) || isSe(x) || EP_WORD.test(x))).sort((a, b) => b.length - a.length), cjk: titles.cjk.filter((w) => /\d/.test(w) && !/[季期]/.test(w)) }; numbered.set(titles, l); }
+    for (const w of l.words) if (norm.includes(' ' + w + ' ')) norm = norm.split(' ' + w + ' ').join(' ~ ');
+    for (const w of l.cjk) if (norm.includes(w)) norm = norm.split(w).join(' ~ ');
+    return norm;
+  }
+  /** The numbers next to word i on one side: { at: [places], v: [values] }. More than one only for a range or a list: "1-3", "5 and 6", "1, 2, 3". */
+  function rowAt(w, i, d, row) {
+    const at = []; const v = [];
+    for (let k = i + d; k >= 0 && k < w.length; k += d) {
+      if (d > 0 && !v.length && k === i + 1 && /^(?:no|nr|n|num)$/.test(w[k])) continue;
+      if (d > 0 && !v.length && NTH.test(w[k]) && (isSe(w[k + 1]) || EP_WORD.test(w[k + 1] || ''))) break;        // "3rd season 1st episode": the first belongs to the episode
+      const joined = v.length && JOIN.has(w[k]) && num(w[k + d]); if (joined) k += d;
+      const n = num(w[k]); if (!n) break;
+      if (v.length) { const a = d > 0 ? v[v.length - 1] : n; const b = d > 0 ? n : v[v.length - 1]; if (b <= a || !(joined || b === a + 1 || (row && row.has(a + ' ' + b)))) break; }
+      at.push(k); v.push(n);
+    }
+    return { at, v };
+  }
+  let seNorm = null; let seTitles = null; let seOut = null;
+  function readEpisodes(norm, titles) {
+    if (norm === seNorm && titles === seTitles) return seOut;
+    const sign = signs.get(norm); let text = norm;
+    if (/\d/.test(text)) { if (sign) for (const c of sign.clock) text = text.split(' ' + c + ' ').join(' ~ '); text = text.replace(UNIT, ' ~').replace(UNIT, ' ~'); }
+    text = cutTitles(text, titles).replace(ORD_GAP, ' $1$2'); const w = text.trim().split(' '); const row = sign && sign.row;
+    w.forEach((x, i) => {
+      if (!isSe(x) && !EP_WORD.test(x)) return;
+      const behind = SE_BEFORE.has(x) || EP_BEFORE_W.test(x); const l = SAID.get(w[i - 1]);
+      if (l && (!AFTER_WORD.test(w[i - 1]) || (behind && /^[ivx]{2,}$/.test(w[i - 1])))) w[i - 1] = l + 'th';
+      else if (SAID.has(w[i + 1]) && (behind || AFTER_WORD.test(w[i + 1]))) w[i + 1] = String(SAID.get(w[i + 1]));
+    });
+    const marks = []; const maybe = new Set(); const all = []; const taken = new Map(); let unnamed = false;        // marks: { i, s: seasons } or { i, e: episodes }, in the order of the text
+    w.forEach((x, i) => {
+      const m = /^s(\d{1,2})(?:(?:ep?|b)(\d{1,4}))?$/.exec(x) || /^(\d{1,2})[xх](\d{1,3})$/.exec(x) || /^t(\d{1,2})(?:ep?|cap)(\d{1,4})$/.exec(x) || /^с(\d{1,2})[эс](\d{1,4})$/.exec(x) || /^(\d{1,2})с(\d{1,4})с?$/.exec(x)
+        || (/^(?:cap|ep?\d*)$/.test(w[i + 1] || '') ? /^t(\d{1,2})$/.exec(x) : null);
+      if (m && +m[1]) {
+        const next = !m[2] && /^ep?(\d{1,4})$/.exec(w[i + 1] || ''); const no = num(w[i + 1]); const e = +(m[2] || (next && next[1]) || (sign && no && sign.hash.has(no) ? no : 0)); marks.push({ i, s: [+m[1]] });        // "S2 #1"
+        if (e) { const at = next || !m[2] ? i + 1 : i; const n = num(w[at + 1]); const e2 = /^e(\d{1,4})$/.exec(w[at + 1] || ''); marks.push({ i: i + .5, e: [e, ...(n > e && row && row.has(e + ' ' + n) ? [n] : []), ...(e2 ? [+e2[1]] : [])], own: +m[1] }); }
+      } else if (isSe(x) || (num(w[i + 1]) && (x === 'series' || x === 'temp' || (x === 'st' && EP_WORD.test(w[i + 2] || ''))))) {
+        all.push({ i, season: true, left: SE_BEFORE.has(x) }); if (NEW_ONE.has(w[i - 1]) || (NEW_ONE.has(w[i + 1]) && x !== 'season' && x !== 'saison')) unnamed = true;
+      } else if (EP_WORD.test(x)) all.push({ i, season: false, left: EP_BEFORE_W.test(x), many: MANY.test(x) });
+      else { const e = /^ep(\d{1,4})$/.exec(x); if (e && !/^s\d{1,2}$/.test(w[i - 1] || '')) marks.push({ i, e: [+e[1]] }); }
+    });
+    // "Stranger Things 5 Episode 8": a single digit right after the title of a series may be its season
+    let at5 = -1; for (const t of titles ? titles.words : []) { if (/\d$/.test(t)) continue; const at = text.indexOf(' ' + t + ' '); if (at < 0) continue; const k = (at ? text.slice(0, at).trim().split(' ').filter(Boolean).length : 0) + t.split(' ').length; if (/^[2-9]$/.test(w[k] || '')) { at5 = k; break; } }
+    if (all.length) {
+      const L = all.map((x) => (x.many ? { at: [], v: [] } : rowAt(w, x.i, -1, row))); const R = all.map((x) => rowAt(w, x.i, 1, row));
+      const l = L.filter((x) => x.v.length).length; const r = R.filter((x) => x.v.length).length; const habit = all.filter((x) => x.left).length * 2;
+      const first = !!L[0].v.length - !!R[0].v.length;
+      const leftFirst = l !== r ? l > r : first ? first > 0 : (habit !== all.length ? habit > all.length : all[0].left);
+      const take = (k, o) => { for (const a of o.at) taken.set(a, k); all[k].v = o.v; all[k].at = o.at; };
+      const free = (o) => { const c = o.at.findIndex((a) => taken.has(a)); return c < 0 ? o : { at: o.at.slice(0, c), v: o.v.slice(0, c) }; };
+      all.forEach((x, k) => { const o = (leftFirst || NTH.test(w[x.i - 1] || '') ? L : R)[k]; if (o.v.length) take(k, o); });        // "5a temporada": an ordinal always belongs to the word after it
+      all.forEach((x, k) => {
+        const o = (leftFirst ? R : L)[k]; const f = free(o);
+        if (!x.v && f.v.length) take(k, f);
+        else if (!x.v && o.v.length > 1) {                      // "season 2 10 episodes": one row between two words — each takes its side
+          const y = all[taken.get(o.at[0])]; if (y && y.v && y.v.length > 1) { const p = y.at.indexOf(o.at[0]); x.v = [y.v[p]]; y.v = y.v.filter((n, q) => q !== p); }
+        } else if (x.v && x.v.length === 1 && f.v.length && f.at[0] !== at5 && !PART.has(w[f.at[0] - 1]) && !NTH.test(w[x.at ? x.at[0] : -1] || '') && !(leftFirst ? R : L).some((y, q) => q !== k && !all[q].v)) x.other = f.v;     // a second number next to the same word: it may be the real one
+      });
+      for (const x of all) if (x.many && !x.v && !all.some((y) => !y.season && y.v) && !marks.some((y) => y.e)) { const o = free(rowAt(w, x.i, -1, row)); if (o.v.length) x.other = o.v; }        // "10 episodes ranked": all ten may be in it
+      for (const x of all) {
+        const v = (x.v || []).filter((n) => !x.season || n < 100); const o = x.other || [];
+        if (x.season) { if (v.length) marks.push({ i: x.i, s: v }); for (const n of o) if (n < 100) maybe.add(n); } else if (v.length || o.length) marks.push({ i: x.i, e: v, other: o });
+      }
+    }
+    SE_CJK.lastIndex = 0; for (let m = SE_CJK.exec(text); m; m = SE_CJK.exec(text)) { const n = +(m[1] || m[3] || 0) || +m[2] || (m[2] ? SE_CN.indexOf(m[2]) : 0); if (n > 0) { marks.push({ i: 1000 + m.index, s: [n] }); const e = /^ ?(?:ep ?)?(\d{1,3})(?= )/.exec(text.slice(m.index + m[0].length)); if (e) marks.push({ i: 1000.5 + m.index, e: [+e[1]], own: n }); } }
+    marks.sort((a, b) => a.i - b.i);
+    const S = marks.filter((x) => x.s); const E = marks.filter((x) => x.e); const sure = Array.from(new Set(S.flatMap((x) => x.s)));
+    const guess = at5 >= 0 && !taken.has(at5) ? +w[at5] : 0; if (guess) maybe.add(guess);
+    const lone = !S.length && guess ? guess : 0; const u = !S.length && !lone && unnamed;
+    const before = !!S.length && (!E.length || S[0].i < E[0].i);        // "season 2 episode 5" or "5 серия 2 сезона": which season an episode belongs to
+    const refs = []; const add = (s, e, doubt) => { if (e > 0 && !refs.some((r) => r.s === s && r.e === e)) refs.push(Object.assign({ s, e }, u ? { u } : null, doubt ? { doubt } : null)); };
+    for (const x of E) {
+      const near = before ? S.filter((y) => y.i < x.i).pop() || S.find((y) => y.i > x.i) : S.find((y) => y.i > x.i) || S.filter((y) => y.i < x.i).pop();
+      const s = x.own || (near ? near.s[near.s.length - 1] : lone); for (const e of x.e) add(s, e); for (const e of x.other || []) add(s, e, true);
+    }
+    const one = sure.length === 1 ? sure[0] : lone;
+    EP_CJK.lastIndex = 0; for (let m = EP_CJK.exec(text); m; m = EP_CJK.exec(text)) add(one, +(m[1] || m[2] || m[3]) || cnNumber(m[4]));
+    const used = new Set(refs.map((r) => r.e).concat(sure));
+    for (const n of afterTitle(text, titles)) if (!used.has(n)) add(E.length ? 0 : one, n, E.length > 0);
+    seNorm = norm; seTitles = titles; seOut = { refs, sure, seasons: Array.from(new Set(sure.concat(Array.from(maybe)))) };
+    return seOut;
+  }
+  SS.seasons = (norm, titles) => readEpisodes(norm, titles).seasons;
+  SS.epRefs = (norm, titles) => readEpisodes(norm, titles).refs;
+  /** The season a person is in: a show without a season is watched from the first one. */
+  const mySeason = (p) => p.season || (p.kind === 'show' || p.kind === 'custom' ? 1 : 0);
+  const THROUGH = 60;        // no season is this long: such a number is counted through the whole series ("S21E1085")
+  /** Is this episode later than what the person has seen? An anime without a season is counted through: season 2 and up is then unclear. */
+  function later(r, my, upTo) {
+    if (r.u) return true;
+    if (my && r.s) return r.s > my || (r.s === my && r.e > upTo);
+    return r.e > upTo || (!my && r.s > 1 && r.e < THROUGH);
+  }
+  const ENDS = words1(['ending', 'endings', 'finale', 'final', 'end', 'финал', 'финала', 'финале', 'концовка', 'концовку', 'концовки', 'фінал', 'фіналу', 'кінцівка', 'кінцівку', 'finał', 'finału', 'zakończenie', 'zakończenia', 'ende', 'fin', 'finał', 'fine', 'finali', 'finali', 'sonu', 'finali']);
+  const LINK = words1(['of', 'the', 'del', 'de', 'la', 'da', 'do', 'della', 'der', 'von']);
+  /** The text without what is said about a season it names: "season 1 ending explained", "финал 1 сезона" → nothing left to spoil. */
+  function awayFromSeasons(norm) {
+    const w = norm.trim().split(' '); const cut = new Set();
+    w.forEach((x, i) => {
+      const own = /^s\d{1,2}$/.test(x); if (!own && !isSe(x)) return;
+      let a = i; let b = i; if (!own) { if (num(w[i - 1]) || SAID.has(w[i - 1])) a--; if (num(w[i + 1]) || SAID.has(w[i + 1])) b++; }
+      for (let k = a; k <= b + 3; k++) cut.add(k);
+      let k = a - 1; while (LINK.has(w[k])) k--; if (ENDS.has(w[k])) for (; k < a; k++) cut.add(k);
+    });
+    return ' ' + w.filter((x, i) => !cut.has(i)).join(' ') + ' ';
+  }
+
+  /*
+   * 1.6: "keep visible": trailers, news, memes and the person's own words. They let a mention through; they never let an
+   * explicit spoiler through ("trailer … ending explained" stays covered), nor an episode the person has not reached.
+   */
+  const ALLOW = {
+    trailers: ['trailer', 'trailers', 'teaser', 'teasers', 'official clip', 'promo', 'трейлер', 'трейлера', 'трейлеры', 'трейлери', 'тизер', 'тизеры', 'тизери', 'промо', 'zwiastun', 'zwiastuny', 'bande annonce', 'bandes annonces', 'avance', 'fragman', 'fragmani', '予告', 'トレーラー', 'ティザー', '예고편', '트레일러', '티저', '预告', '預告'],
+    news: ['cast', 'casting', 'casts', 'release date', 'premiere date', 'release window', 'announced', 'announcement', 'renewed', 'interview', 'box office', 'filming', 'дата выхода', 'дата премьеры', 'каст', 'актеры', 'актёры', 'интервью', 'продлили', 'анонс', 'съемки', 'дата виходу', 'дата прем єри', 'актори', 'інтерв ю', 'продовжили', 'зйомки', 'obsada', 'data premiery', 'wywiad', 'zapowiedz', 'besetzung', 'starttermin', 'date de sortie', 'distribution', 'fecha de estreno', 'reparto', 'entrevista', 'data de estreia', 'elenco', 'data di uscita', 'intervista', 'oyuncu kadrosu', 'cikis tarihi', 'roportaj', 'キャスト', '公開日', 'インタビュー', '캐스팅', '출연진', '공개일', '인터뷰', '演员', '上映日期', '定档', '采访'],
+    memes: ['meme', 'memes', 'мем', 'мемы', 'мема', 'меми', 'memy', 'mem', 'shitpost', 'ミーム', '밈', '梗图', '表情包'],
   };
+  SS.ALLOW_KINDS = Object.keys(ALLOW);
+  const ALLOW_SETS = {}; for (const k of SS.ALLOW_KINDS) ALLOW_SETS[k] = compile(ALLOW[k]);
+  /* Words that are weak elsewhere, but next to "cast interview" still tell how it ends. "Release date revealed" and "final trailer" do not. */
+  const OUTCOME = compile(['revealed', 'reveals', 'fate', 'финал', 'финала', 'финале', 'фінал', 'фіналу', 'фіналі', 'finał', 'finału', 'finale', 'судьба', 'доля', 'muerto', 'muerta', 'muertos', 'morto', 'morta', 'tot', 'mort', 'ölü', 'nie żyje', 'мертв', 'мертва', 'мертвий', 'schicksal', 'destino', 'destin', '運命', '命运']);
+  const NEWS_REVEAL = /(?:date|trailer|teaser|cast|title|poster|logo|gameplay|details|casting|first look|images?|photos?|release|dates|window) (?:has been |is |was |officially |finally )?reveal(?:ed|s)/g;
+  const tellsOutcome = (norm) => !!find(OUTCOME, norm.replace(NEWS_REVEAL, ' '));
+  function allowSet(sh) {
+    const kinds = Array.isArray(sh.allow) ? sh.allow.filter((k) => ALLOW_SETS[k]) : []; const own = lines(sh.allowWords);
+    if (!kinds.length && !own.length) return null;
+    const o = compile(own); return { words: kinds.reduce((a, k) => a.concat(ALLOW_SETS[k].words), o.words), cjk: kinds.reduce((a, k) => a.concat(ALLOW_SETS[k].cjk), o.cjk) };
+  }
 
   /*
    * Ready-made shields (all free since 1.1). Only names that were public in trailers / announcements or long-known
@@ -323,9 +530,9 @@
     { id: 'tokyo-revengers', label: 'Tokyo Revengers', kind: 'anime', game: ['tokyo revengers', 'токийские мстители', 'токійські месники', '東京リベンジャーズ', '东京复仇者', '도쿄 리벤저스'], unique: ['takemichi hanagaki', 'manjiro sano', 'mikey sano', 'draken', 'keisuke baji', 'hinata tachibana', 'tokyo manji', 'такемичи', 'дракен', 'тосва'], common: ['mikey', 'майки', 'takemichi', 'toman', 'baji', 'chifuyu', 'хината'] },
     { id: 'golden-kamuy', label: 'Golden Kamuy', kind: 'anime', game: ['golden kamuy', 'золотое божество', 'золотий камуй', 'ゴールデンカムイ', '黄金神威', '골든 카무이'], unique: ['saichi sugimoto', 'asirpa', 'tokushiro tsurumi', 'hijikata toshizo', 'асирпа', 'сугимото', 'цуруми'], common: ['sugimoto', 'shiraishi', 'ogata', 'tsurumi', 'огата', 'сираиси'] },
     { id: 'boruto', label: 'Boruto: Two Blue Vortex', kind: 'anime', game: ['boruto two blue vortex', 'boruto', 'боруто', 'ボルト', '博人传', '보루토'], unique: ['boruto uzumaki', 'kawaki', 'sarada uchiha', 'eida', 'каваки', 'сарада', 'эйда'], common: ['naruto', 'sasuke', 'himawari', 'code', 'kara', 'наруто', 'саске', 'химавари'] },
-    { id: 'kaiju-8', label: 'Kaiju No. 8', kind: 'anime', game: ['kaiju no 8', 'kaiju number 8', 'kaiju n8', 'кайдзю номер восемь', 'кайдзю 8', 'кайдзю номер 8', '怪獣8号', '怪兽8号', '괴수 8호'], unique: ['kafka hibino', 'mina ashiro', 'kikoru shinomiya', 'reno ichikawa', 'кафка хибино', 'мина асиро', 'кикору'], common: ['kafka', 'kikoru', 'narumi', 'reno', 'кафка', 'наруми'] },
+    { id: 'kaiju-8', label: 'Kaiju No. 8', kind: 'anime', game: ['kaiju no 8', 'kaiju number 8', 'kaiju n8', 'kaiju 8', 'кайдзю номер восемь', 'кайдзю 8', 'кайдзю номер 8', '怪獣8号', '怪兽8号', '괴수 8호'], unique: ['kafka hibino', 'mina ashiro', 'kikoru shinomiya', 'reno ichikawa', 'кафка хибино', 'мина асиро', 'кикору'], common: ['kafka', 'kikoru', 'narumi', 'reno', 'кафка', 'наруми'] },
     // 1.2 (06.11.2026): new ready lists
-    { id: 'harry-potter-hbo', label: 'Harry Potter (HBO series)', kind: 'show', game: ['harry potter hbo', 'hbo harry potter', 'harry potter series', 'harry potter tv series', 'harry potter and the philosophers stone series', 'harry potter 2026', 'harry potter max', 'гарри поттер сериал', 'гарри поттер hbo', 'гаррі поттер серіал', 'harry potter serial', 'ハリー・ポッター ドラマ', '哈利波特 剧集'], unique: ['dominic mclaughlin', 'alastair stout', 'arabella stanton', 'john lithgow dumbledore', 'paapa essiedu', 'janet mcteer', 'nick frost hagrid', 'доминик маклафлин', 'пааппа эссиеду', 'ник фрост хагрид'], common: ['harry potter', 'hermione', 'dumbledore', 'snape', 'hagrid', 'hogwarts', 'voldemort', 'mcgonagall', 'ron weasley', 'гарри поттер', 'гермиона', 'дамблдор', 'снейп', 'хагрид', 'хогвартс', 'волан-де-морт', 'воландеморт', 'гаррі поттер', 'герміона', 'дамблдор', 'снейп', 'гоґвортс'] },
+    { id: 'harry-potter-hbo', label: 'Harry Potter (HBO series)', kind: 'show', game: ['harry potter hbo', 'hbo harry potter', 'harry potter series', 'harry potter tv series', 'harry potter and the philosophers stone series', 'harry potter 2026', 'harry potter max', 'гарри поттер сериал', 'гарри поттер hbo', 'гаррі поттер серіал', 'harry potter serial', 'ハリー・ポッター ドラマ', '哈利波特 剧集'], unique: ['dominic mclaughlin', 'alastair stout', 'arabella stanton', 'john lithgow dumbledore', 'paapa essiedu', 'janet mcteer', 'nick frost hagrid', 'доминик маклафлин', 'пааппа эссиеду', 'ник фрост хагрид', 'horcrux', 'horcruxes', 'крестраж', 'крестражи', 'крестража', 'крестражей', 'крестражах', 'горокракс', 'горокракси', 'горокраксів', 'horkruks', 'horkruksy', 'horkruksow', 'horrocrux', 'horrocruxes', 'horkrux', 'horkruxe', 'hortkuluk', '分霊箱', '호크룩스', '魂器'], common: ['harry potter', 'hermione', 'dumbledore', 'snape', 'hagrid', 'hogwarts', 'voldemort', 'mcgonagall', 'ron weasley', 'гарри поттер', 'гермиона', 'дамблдор', 'снейп', 'хагрид', 'хогвартс', 'волан-де-морт', 'воландеморт', 'гаррі поттер', 'герміона', 'дамблдор', 'снейп', 'гоґвортс'] },
     { id: 'blade-runner-2099', label: 'Blade Runner 2099', kind: 'show', game: ['blade runner 2099', 'бегущий по лезвию 2099', 'той, хто біжить по лезу 2099', 'blade runner prime video', 'блейд раннер 2099'], unique: ['olwen blade runner', 'cora blade runner', 'michelle yeoh blade runner', 'hunter schafer blade runner', 'dimitri abold', 'lewis gribben'], common: ['olwen', 'cora', 'replicant', 'replicants', 'blade runner', 'репликант', 'репликанты', 'репліканти', 'michelle yeoh', 'hunter schafer'] },
     { id: 'only-murders', label: 'Only Murders in the Building', kind: 'show', game: ['only murders in the building season 6', 'only murders season 6', 'only murders s6', 'omitb season 6', 'omitb s6', 'only murders in the building', 'убийства в одном здании 6 сезон', 'убийства в одном здании', 'вбивства в одній будівлі'], unique: ['charles haden savage', 'oliver putnam', 'mabel mora', 'loretta durkin', 'чарльз хейден сэвидж', 'оливер патнэм', 'мэйбл мора'], common: ['charles', 'oliver', 'mabel', 'steve martin', 'martin short', 'selena gomez', 'arconia', 'аркония', 'чарльз', 'оливер', 'мэйбл', 'мейбл', 'cinda canning', 'howard morris'] },
     { id: 'bad-monkey', label: 'Bad Monkey', kind: 'show', game: ['bad monkey season 2', 'bad monkey s2', 'bad monkey apple tv', 'bad monkey series', 'плохая обезьяна сериал', 'погана мавпа серіал'], unique: ['andrew yancy', 'rosa campesino', 'evan shook', 'neville stafford', 'vince vaughn bad monkey', 'эндрю янси', 'роза кампесино'], common: ['yancy', 'rogelio', 'caitlin', 'spencer', 'delaney', 'dragon queen', 'john malkovich', 'yvonne strahovski', 'янси'] },
@@ -356,6 +563,19 @@
     { id: 'la-bola-negra', label: 'La bola negra', kind: 'movie', game: ['la bola negra movie', 'la bola negra film', 'la bola negra pelicula', 'la bola negra trailer', 'чёрный шар фильм', 'черный шар фильм', 'чорна куля фільм', 'czarna kula film'], unique: [], common: [] },
     { id: 'neuromancer', label: 'Neuromancer', kind: 'show', game: ['neuromancer', 'neuromancer series', 'neuromancer apple tv', 'нейромант', 'нейромант сериал', 'ニューロマンサー', '神經喚術士', '神经漫游者'], unique: [], common: [] },
     { id: 'you-can-see-everything', label: 'You Can See Everything', kind: 'movie', game: ['you can see everything movie', 'you can see everything film', 'you can see everything trailer', 'увидеть всё фильм', 'увидеть все фильм', 'ти можеш побачити все фільм', 'zobaczysz wszystko film', 'puedes verlo todo pelicula', 'tudo pode ser visto filme', 'her şey ortada film'], unique: [], common: [] },
+    // 1.6.0 (28.12.2026): new pages of mutespoilers.com; everyday words (ink, river, painter, the take) only together with "movie", "film" or the year
+    { id: 'stranger-than-heaven', label: 'Stranger Than Heaven', kind: 'game', game: ['stranger than heaven', 'страннее чем рай', '異於天堂', '异于天堂'], unique: [], common: [] },
+    { id: 'the-rookie', label: 'The Rookie', kind: 'show', game: ['the rookie season 9', 'the rookie s9', 'the rookie season 8', 'the rookie s8', 'the rookie abc', 'the rookie series', 'the rookie tv show', 'the rookie nolan', 'the rookie chenford', 'новобранец сериал', 'новобранець серіал', 'rekrut serial', 'the rookie serial', 'the rookie serie', 'the rookie dizi', 'the rookie le flic de los angeles', 'ザ・ルーキー', '菜鸟老警'], unique: ['chenford', 'john nolan rookie', 'lucy chen rookie', 'tim bradford rookie', 'nathan fillion rookie'], common: ['the rookie', 'новобранец', 'новобранець'] },
+    { id: 'ink', label: 'Ink (2027 film)', kind: 'movie', game: ['ink movie', 'ink film', 'ink 2027', 'ink danny boyle', 'ink trailer', 'чернила фильм', 'чорнила фільм', 'ink pelicula', 'ink filme', 'ink der film'], unique: [], common: [] },
+    { id: 'elsinore', label: 'Elsinore', kind: 'movie', game: ['elsinore movie', 'elsinore film', 'elsinore filme', 'elsinore pelicula', 'elsinore trailer', 'simon stone elsinore', 'эльсинор фильм', 'ostatni hamlet', '엘시노어 영화'], unique: [], common: ['elsinore'] },
+    { id: 'spice-and-wolf-merchant-meets-the-wise-wolf-season-2', label: 'Spice and Wolf', kind: 'anime', game: ['spice and wolf', 'ookami to koushinryou', 'spice wolf anime', 'волчица и пряности', 'вовчиця та прянощі', '狼と香辛料', '狼与香辛料', '늑대와 향신료'], unique: ['kraft lawrence', 'holo the wise wolf', 'wise wolf holo'], common: ['holo', 'lawrence'] },
+    { id: 'painter', label: 'Painter (2027 film)', kind: 'movie', game: ['painter movie', 'painter 2027', 'painter film 2027', 'painter trailer 2027', 'художник фильм 2027', 'художник фільм 2027'], unique: [], common: [] },
+    { id: 'river', label: 'River (2027 film)', kind: 'movie', game: ['river movie 2027', 'river film 2027', 'river 2027', 'river kein entkommen', 'река фильм 2027'], unique: [], common: [] },
+    { id: 'the-take', label: 'The Take (2027 film)', kind: 'movie', game: ['the take movie', 'the take film', 'the take 2027', 'the take trailer', 'нажива фильм', 'насувається потоп'], unique: [], common: [] },
+    { id: 'cocomelon-the-movie', label: 'CoComelon: The Movie', kind: 'movie', game: ['cocomelon the movie', 'cocomelon movie', 'cocomelon film', 'cocomelon o filme', 'cocomelon la pelicula', 'cocomelon der film', 'кокомелон фильм', 'кокомелон у кіно'], unique: [], common: [] },
+    { id: 'fable', label: 'Fable (2027)', kind: 'game', game: ['fable 2027', 'fable game', 'fable xbox', 'fable playground games', 'fable reboot', 'fable 4', 'fable gameplay', 'fable trailer', 'fable игра', 'fable гра', 'fable gra', 'fable jeu', 'fable juego', 'fable spiel', 'fable gioco'], unique: [], common: ['fable', 'albion'] },
+    { id: 'vought-rising', label: 'Vought Rising', kind: 'show', game: ['vought rising', 'vought a origem', 'рассвет vought', '沃特崛起'], unique: ['the boys prequel', 'boys prequel series'], common: [] },
+    { id: 'gatto', label: 'Gatto (Pixar)', kind: 'movie', game: ['gatto pixar', 'pixar gatto', 'gatto movie', 'gatto film', 'gatto trailer', 'gatto 2027', 'девять жизней кота нерона', 'ґатто дев ять життів неро', 'nero chat noir', '水の都のネロ'], unique: [], common: ['gatto'] },
   ];
   SS.LIBRARY = LIB.map((x) => ({ id: x.id, label: x.label, kind: x.kind, free: true }));
   const compiled = {};
@@ -367,6 +587,8 @@
     return (compiled[id] = { id: x.id, label: x.label, kind: x.kind, game: compile(x.game.concat(joined)), not: compile(x.not || []), unique: compile(x.unique), common: compile(x.common), spoil: SPOIL_SET });
   }
   SS.preset = preset;
+  /** Search box: is this list known under that name in another language ("гарри поттер", "進撃")? q is already normalized. */
+  SS.presetNamed = function (id, q) { const x = LIB.find((p) => p.id === id); return !!x && x.game.some((w) => plainNorm(w).includes(' ' + q)); };
   SS.PRESETS = { gta6: preset('gta6') };   // kept for older code and tests
 
   const lines = (text) => String(text || '').split(/[\n,;]+/).map((x) => x.trim()).filter((x) => x.length >= 2).slice(0, 300);
@@ -395,14 +617,15 @@
    *  everything about it is hidden; until — after that day the shield is off. */
   function shieldOptions(sh) {
     const n = parseInt(sh.upTo, 10);
-    return { upTo: n > 0 && n < 100000 ? n : 0, releaseAt: dayStart(sh.release), untilAt: dayEnd(sh.until) };
+    const s = parseInt(sh.season, 10);
+    return { upTo: n > 0 && n < 100000 ? n : 0, season: s > 0 && s < 100 ? s : 0, allowed: allowSet(sh), release: sh.release || '', releaseAt: dayStart(sh.release), untilAt: dayEnd(sh.until) };
   }
 
   /** Which shields work: every one that is switched on (all free since 1.4, own titles without a limit). */
   SS.activeShields = function (shields, now) {
     const out = []; const t = now || Date.now();
     for (const sh of shields || []) {
-      if (sh.on === false) continue;
+      if (sh.on === false || sh.done) continue;
       const b = SS.buildShield(sh);
       if (!b) continue;
       if (b.untilAt && t > b.untilAt) continue;                              // "protect until": done
@@ -428,6 +651,7 @@
    * Judge one block against one shield. Returns '' (fine) or a short reason ('game', 'name', 'own').
    *   mode: 'light' | 'spoilers' | 'everything';  context: the page is about it;  own: compiled own words or null (old API)
    */
+  const NOTHING = { refs: [], sure: [], seasons: [] };
   SS.judge = function (norm, preset, mode, context, own) {
     if (own && (own.words.length || own.cjk.length) && find(own, norm)) return 'own';
     norm = cutNot(norm, preset);
@@ -438,25 +662,69 @@
     const why = game ? 'game' : 'name';
     // "I watched up to episode N": a text with episode numbers is judged by the numbers only
     const series = preset.kind === 'anime' || preset.kind === 'show' || preset.kind === 'custom';
-    const eps = series || preset.upTo ? SS.episodes(norm, preset.game) : [];
-    if (preset.upTo && eps.length) return Math.max.apply(null, eps) > preset.upTo ? 'episode' : '';
+    const p = series || preset.upTo ? readEpisodes(norm, preset.game) : NOTHING; const eps = p.refs;
+    if (preset.upTo) {
+      const my = mySeason(preset);
+      if (eps.some((r) => later(r, my, preset.upTo))) return 'episode';
+      if (eps.some((r) => !r.doubt) && !(my && p.seasons.some((s) => s > my))) return '';       // seen; but if a later season is named too, judged as any other text
+      // "season 1 finale" when season 2 is being watched: already seen — unless a spoiler stands away from those words
+      if (preset.season && p.sure.length && p.seasons.every((s) => s < my) && !SS.hasSpoiler(SS.stripSafe(awayFromSeasons(norm)), true)) return '';
+    }
+    // "keep visible": explicit spoiler words still win
+    if (preset.allowed && find(preset.allowed, norm)) { const s = SS.stripSafe(norm); if (!SS.hasSpoiler(s, true) && !tellsOutcome(s)) return ''; }
     if (mode === 'everything') return why;
     if (SS.hasSpoiler(SS.stripSafe(norm), mode === 'light')) return why;
-    if (series && eps.length && mode !== 'light') return 'episode';      // "Sanji … One Piece 1197": a fresh episode is a spoiler too
+    if (series && !preset.upTo && mode !== 'light' && eps.some((r) => !r.doubt)) return 'episode';      // "Sanji … One Piece 1197": a fresh episode is a spoiler too
     return '';
   };
 
+  /*
+   * 1.6: one index over ALL lists that are on: "first word → [entry, number of its list]". A text is read once and says at once
+   * which lists it touches at all; only those are judged (most titles touch none).
+   */
+  const gates = new WeakMap(); let lastGate = null; let lastText = null; let lastHit = null;
+  function touched(norm, shields) {
+    let g = gates.get(shields);
+    if (!g) {
+      g = { idx: new Map(), cjk: [], always: [] };
+      shields.forEach((sh, i) => {
+        if (sh.not && sh.not.words.length) g.always.push(i);      // phrases are cut out of the text first: judge it in full
+        for (const set of [sh.game, sh.unique, sh.common, sh.own]) if (set) {
+          for (const w of set.words) { const k = w.split(' ', 1)[0]; const e = g.idx.get(k); if (e) e.push([w, i]); else g.idx.set(k, [[w, i]]); }
+          for (const w of set.cjk) g.cjk.push([w, i]);
+        }
+      });
+      gates.set(shields, g);
+    }
+    if (g === lastGate && norm === lastText) return lastHit;
+    read(norm); const hit = new Set();
+    for (const t of lastTokens) { const e = t && g.idx.get(t); if (e) for (const [w, i] of e) if (!hit.has(i) && (w === t || norm.includes(' ' + w + ' '))) hit.add(i); }
+    if (lastCJK) for (const [w, i] of g.cjk) if (!hit.has(i) && norm.includes(w)) hit.add(i);
+    lastGate = g; lastText = norm; lastHit = { hit, any: hit.size > 0 || g.always.some((i) => mentionsOne(norm, shields[i])) };
+    for (const i of g.always) hit.add(i);
+    return lastHit;
+  }
+  const mentionsOne = (norm, sh) => !!(find(sh.game, norm) || find(sh.unique, norm) || find(sh.common, norm) || (sh.own && find(sh.own, norm)));
+
   /** Judge against every active shield; contexts = Set of shield keys the page is about. First match wins. */
   SS.judgeAll = function (norm, shields, contexts, force) {
-    for (const sh of shields) {
+    const { hit } = touched(norm, shields); if (!hit.size) return null;
+    for (const [i, sh] of shields.entries()) {
+      if (!hit.has(i)) continue;
       const r = SS.judge(norm, sh, force || (sh.everything ? 'everything' : sh.mode), contexts.has(sh.key), sh.own || null);   // right-click words: hidden in any mode
-      if (r) return { reason: r, label: sh.label, action: sh.action, key: sh.key, own: sh.kind === 'custom' };
+      if (r) {
+        const out = { reason: r, label: sh.label, action: sh.action, key: sh.key, own: sh.kind === 'custom', day: SS.releaseDay ? SS.releaseDay({ preset: sh.kind === 'custom' ? '' : sh.id, release: sh.release }) : '' };
+        if (r === 'episode' && sh.upTo) {              // the plate: "Episode 4. You are on 3" — only a number the text says for certain
+          const my = mySeason(sh); const l = readEpisodes(cutNot(norm, sh), sh.game).refs.filter((x) => !x.u && !x.doubt && later(x, my, sh.upTo));
+          if (l.length) { const top = l.reduce((a, b) => (b.s > a.s || (b.s === a.s && b.e > a.e) ? b : a)); out.ep = top.e; out.es = !my && top.e >= THROUGH ? 0 : top.s; out.at = sh.upTo; out.as = sh.season; }
+        }
+        return out;
+      }
     }
     return null;
   };
   /** Cheap first look: does this text mention anything any shield cares about? */
   SS.mentions = function (norm, shields) {
-    for (const sh of shields) if (find(sh.game, norm) || find(sh.unique, norm) || find(sh.common, norm) || (sh.own && find(sh.own, norm))) return true;
-    return false;
+    return touched(norm, shields).any;
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

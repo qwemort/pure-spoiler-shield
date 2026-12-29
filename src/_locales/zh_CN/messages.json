@@ -1,9 +1,6 @@
 {
  "extDesc": {
-  "message": "在 YouTube、Reddit 和 X 上屏蔽 GTA 6、游戏、剧集和动漫的剧透。免费，数据不会离开你的浏览器。"
- },
- "tagline": {
-  "message": "在等 GTA VI 或新一季？别被剧透。"
+  "message": "在 YouTube、Reddit 和 X 上屏蔽电影、剧集、游戏和动漫的剧透，包括 GTA 6。免费，数据不会离开你的浏览器。"
  },
  "main_switch": {
   "message": "开启或关闭保护"
@@ -54,7 +51,7 @@
   "message": "遮住与之相关的一切，包括预告片和新闻。"
  },
  "adv_title": {
-  "message": "高级"
+  "message": "设置"
  },
  "card_tune": {
   "message": "设置"
@@ -63,28 +60,19 @@
   "message": "折叠你所保护作品的相关视频和帖子下的评论"
  },
  "btn_pause": {
-  "message": "暂停 5 分钟"
+  "message": "暂停5分钟"
  },
  "btn_resume": {
-  "message": "立即恢复"
+  "message": "恢复"
  },
  "btn_site_off": {
-  "message": "在此网站关闭"
+  "message": "此站关闭"
  },
  "btn_site_on": {
-  "message": "在此网站开启"
- },
- "st_off": {
-  "message": "保护已关闭。"
- },
- "st_paused": {
-  "message": "暂停至 {0}。"
- },
- "st_site_off": {
-  "message": "已在此网站关闭。"
+  "message": "在此站开启"
  },
  "st_not_here": {
-  "message": "此页面不受保护。"
+  "message": "打开 YouTube、Reddit 或 X。"
  },
  "hidden_total_other": {
   "message": "条剧透已隐藏"
@@ -102,7 +90,7 @@
   "message": "写评价"
  },
  "report_btn": {
-  "message": "有问题？告诉我"
+  "message": "给我写信"
  },
  "privacy_line": {
   "message": "文字只在你的浏览器中检查，不会发送到任何地方。"
@@ -111,34 +99,13 @@
   "message": "与 Rockstar Games 和 Take-Two Interactive 无关。"
  },
  "w_title": {
-  "message": "你已受到保护。"
+  "message": "嗨，我是 MUTE，从现在起我来看守"
  },
  "w_sub": {
-  "message": "Spoiler Blocker 现在会模糊 YouTube、Reddit 和 X 上的 GTA VI 剧透。点击模糊区块两次即可查看。其他游戏、剧集、电影或动漫可以通过工具栏按钮添加。"
- },
- "w_s1_t": {
-  "message": "模糊而非删除"
- },
- "w_s1": {
-  "message": "可能剧透游戏的视频、帖子、评论和搜索建议会在原位置被模糊。"
- },
- "w_s2_t": {
-  "message": "点两次才显示"
- },
- "w_s2": {
-  "message": "第一次点击提醒，第二次才显示。鼠标划过不会误看剧透。"
- },
- "w_s3_t": {
-  "message": "你的规则"
- },
- "w_s3": {
-  "message": "添加剧集、电影或动漫。选中任意文字，右键“将……作为剧透隐藏”。暂停 10 分钟，或在某个网站关闭。"
+  "message": "这块遮罩下面有剧透。试着打开它：要点两次，所以不会误触。"
  },
  "w_pin": {
-  "message": "提示：把 Spoiler Blocker 固定到工具栏，就能看到计数并一键添加要保护的内容。"
- },
- "w_private_t": {
-  "message": "注重隐私"
+  "message": "把我固定在旁边"
  },
  "w_private": {
   "message": "它只在你的浏览器中读取 YouTube、Reddit 和 X 页面上的文字，从不发送到任何地方。无需账号，没有统计分析，没有广告。"
@@ -156,31 +123,13 @@
   "message": "我的关键词"
  },
  "shields_title": {
-  "message": "要保护的内容"
+  "message": "我在守着"
  },
  "shields_none": {
-  "message": "还没有保护任何内容。添加一个游戏、剧集、电影或动漫吧。"
- },
- "add_shield": {
-  "message": "+ 添加游戏、剧集、电影或动漫"
- },
- "add_close": {
-  "message": "关闭"
- },
- "search_presets": {
-  "message": "搜索现成列表"
+  "message": "还没有。在下面输入名称。"
  },
  "lib_added": {
   "message": "已添加"
- },
- "lib_nothing": {
-  "message": "现成列表里没有。在下面自己添加。"
- },
- "custom_title": {
-  "message": "或者自己添加"
- },
- "custom_name_ph": {
-  "message": "标题，例如：人生切割术"
  },
  "custom_names_ph": {
   "message": "角色和地点，每行一个（可选）"
@@ -191,23 +140,11 @@
  "custom_words_ph": {
   "message": "通过右键隐藏的关键词"
  },
- "custom_add": {
-  "message": "添加"
- },
- "custom_need_title": {
-  "message": "请先写标题。"
- },
  "shields_max": {
   "message": "护盾数量已达上限。"
  },
- "shield_switch": {
-  "message": "开启或关闭此护盾"
- },
  "shield_edit": {
-  "message": "编辑关键词"
- },
- "shield_done": {
-  "message": "完成"
+  "message": "名称"
  },
  "shield_delete": {
   "message": "删除"
@@ -238,15 +175,6 @@
  },
  "kind_custom": {
   "message": "自定义"
- },
- "shield_more": {
-  "message": "更多"
- },
- "more_hint": {
-  "message": "不需要的项目留空即可。"
- },
- "more_upto": {
-  "message": "我看到第几集 / 第几章"
  },
  "more_release": {
   "message": "上映日（在此之前全部隐藏）"
@@ -330,10 +258,7 @@
   "message": "总是隐藏这些作者"
  },
  "st_empty_title": {
-  "message": "这里没有需要隐藏的内容。"
- },
- "st_empty_sub": {
-  "message": "放心滚动吧。"
+  "message": "一切平静"
  },
  "week_line": {
   "message": "本周：{0} · 总计：{1}"
@@ -359,23 +284,8 @@
  "card_foot": {
   "message": "免费，0 次网络请求"
  },
- "hero_armed": {
-  "message": "已遮住"
- },
- "hero_armed_label": {
-  "message": "点一下即可就绪。"
- },
- "hero_armed_line": {
-  "message": "再点一下看看它如何工作。"
- },
- "hero_open": {
-  "message": "已打开"
- },
- "all_time": {
-  "message": "总计"
- },
  "brand_name": {
-  "message": "在遮罩上显示 “Shield” 名称"
+  "message": "在遮罩上显示 MUTE"
  },
  "yt_check": {
   "message": "在 YouTube 上查看"
@@ -452,20 +362,194 @@
  "relay_title": {
   "message": "即将上线"
  },
- "relay_today": {
-  "message": "今天"
- },
- "relay_hint": {
-  "message": "你的列表已没有待上线的作品。一键开启下一个。"
- },
  "share_hint": {
   "message": "有讨厌剧透的朋友？把链接发给他。"
  },
  "extName": {
-  "message": "剧透屏蔽器 — Pure Mute：游戏、剧集和动漫"
+  "message": "剧透屏蔽器 — Pure Mute：电影、剧集、游戏和动漫"
  },
  "extNameShort": {
   "message": "剧透屏蔽器 — Pure Mute"
+ },
+ "pl_show": {
+  "message": "点击显示"
+ },
+ "pl_show_s": {
+  "message": "显示"
+ },
+ "pl_again": {
+  "message": "再点一次"
+ },
+ "pl_sure": {
+  "message": "确定要看？"
+ },
+ "pl_sure_s": {
+  "message": "这里可能有剧透，再点一次显示。"
+ },
+ "pl_ep": {
+  "message": "第 {0} 集（你看到第 {1} 集）"
+ },
+ "pl_seen": {
+  "message": "已看过"
+ },
+ "pl_back": {
+  "message": "重新隐藏"
+ },
+ "pl_out": {
+  "message": "{0}上线"
+ },
+ "pl_comments": {
+  "message": "评论：{0}"
+ },
+ "pl_author": {
+  "message": "你始终隐藏的作者"
+ },
+ "pl_lang": {
+  "message": "zh-CN"
+ },
+ "add_ph": {
+  "message": "电影、剧集、游戏或动漫"
+ },
+ "add_own": {
+  "message": "添加“{0}”"
+ },
+ "turn_on": {
+  "message": "开启"
+ },
+ "turn_off": {
+  "message": "关闭"
+ },
+ "h_off": {
+  "message": "保护已关闭"
+ },
+ "h_off_s": {
+  "message": "所有页面都会显示剧透。"
+ },
+ "h_paused": {
+  "message": "暂停到 {0}"
+ },
+ "h_paused_s": {
+  "message": "现在会显示剧透。"
+ },
+ "h_site": {
+  "message": "此站已关闭"
+ },
+ "h_site_s": {
+  "message": "{0} 会显示剧透。"
+ },
+ "h_none": {
+  "message": "我不在这个页面"
+ },
+ "h_clean_s": {
+  "message": "这个页面没有剧透。"
+ },
+ "news_title": {
+  "message": "{0} 新功能"
+ },
+ "news_mute": {
+  "message": "现在由 MUTE 看守剧透"
+ },
+ "news_episode": {
+  "message": "标记看到第几集，后面的会隐藏"
+ },
+ "news_keep": {
+  "message": "预告片可以保持显示"
+ },
+ "news_ok": {
+  "message": "知道了"
+ },
+ "sub_ep": {
+  "message": "第 {0} 集"
+ },
+ "sub_se": {
+  "message": "第 {0} 季第 {1} 集"
+ },
+ "btn_mark": {
+  "message": "看到哪集"
+ },
+ "plus_title": {
+  "message": "又看了一集"
+ },
+ "btn_done": {
+  "message": "看完了"
+ },
+ "btn_played": {
+  "message": "通关了"
+ },
+ "btn_return": {
+  "message": "恢复"
+ },
+ "bye_t": {
+  "message": "现在什么都能看了"
+ },
+ "bye_n": {
+  "message": "已为你隐藏剧透：{0} 条"
+ },
+ "done_box": {
+  "message": "已看完：{0}"
+ },
+ "seen_to": {
+  "message": "已看到"
+ },
+ "f_season": {
+  "message": "季"
+ },
+ "f_episode": {
+  "message": "集或章"
+ },
+ "keep_title": {
+  "message": "保持显示"
+ },
+ "keep_trailers": {
+  "message": "预告片"
+ },
+ "keep_news": {
+  "message": "新闻和演员"
+ },
+ "keep_memes": {
+  "message": "梗图"
+ },
+ "keep_ph": {
+  "message": "自定义词"
+ },
+ "keep_hint": {
+  "message": "旁边如果有“结局”“死亡”，我仍会遮住。"
+ },
+ "help_title": {
+  "message": "有问题？"
+ },
+ "w_secret": {
+  "message": "一个非常重要的剧透"
+ },
+ "w_joke": {
+  "message": "剧透：你现在安全了"
+ },
+ "w_joke_s": {
+  "message": "我就是这样在 YouTube、Reddit 和 X 上遮住剧透的。"
+ },
+ "w_pick": {
+  "message": "你在等什么、在看什么？"
+ },
+ "w_pick_s": {
+  "message": "选好我就马上开始，之后都可以在窗口里修改。"
+ },
+ "w_sum": {
+  "message": "正在看守：{0}"
+ },
+ "w_pin_s": {
+  "message": "点浏览器里的拼图图标，再点我名字旁边的图钉，就能看到我拦下了多少剧透。"
+ },
+ "pl_not": {
+  "message": "不是剧透"
+ },
+ "pl_not_ok": {
+  "message": "明白，不再遮住"
+ },
+ "not_list": {
+  "message": "标为“不是剧透”：{0}"
+ },
+ "not_clear": {
+  "message": "清除"
  },
  "support_link": {
   "message": "☕ 支持"

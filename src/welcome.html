@@ -5,37 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Spoiler Blocker</title>
+<link rel="icon" href="icons/icon32.png">
 <link rel="stylesheet" href="popup.css">
 <link rel="stylesheet" href="welcome.css">
 </head>
 <body class="ss-welcome">
-<main class="w-wrap">
-  <header class="w-hero">
-    <img src="icons/icon128.png" width="72" height="72" alt="">
-    <h1 data-i18n="w_title"></h1>
-    <p data-i18n="w_sub"></p>
-  </header>
-  <section class="w-grid">
-    <div class="ss-card"><div class="w-num">1</div><b data-i18n="w_s1_t"></b><span class="ss-hint" data-i18n="w_s1"></span></div>
-    <div class="ss-card"><div class="w-num">2</div><b data-i18n="w_s2_t"></b><span class="ss-hint" data-i18n="w_s2"></span></div>
-    <div class="ss-card"><div class="w-num">3</div><b data-i18n="w_s3_t"></b><span class="ss-hint" data-i18n="w_s3"></span></div>
+<header class="w-top"><div class="w-in">
+  <h1 data-i18n="w_title"></h1>
+  <p data-i18n="w_sub"></p>
+  <div class="w-try" id="try"><b data-i18n="w_joke"></b><span data-i18n="w_joke_s"></span></div>
+</div></header>
+<main class="w-in">
+  <section>
+    <h2 data-i18n="w_pick"></h2>
+    <p data-i18n="w_pick_s"></p>
+    <div class="w-pick" id="pick"></div>
+    <div class="ss-add"><input id="own" type="search" autocomplete="off" spellcheck="false" maxlength="120" data-i18n-placeholder="add_ph" data-i18n-aria="add_ph"><div id="found" class="ss-lib" hidden></div></div>
+    <p class="w-sum" id="sum" role="status"></p>
   </section>
-  <section class="ss-card w-level">
-    <div class="ss-label" data-i18n="level"></div>
-    <div class="ss-seg ss-seg-big" role="radiogroup" data-i18n-aria="level">
-      <button role="radio" data-mode="light" id="modeLight"><b data-i18n="opt_light"></b><span data-i18n="lv_light"></span></button>
-      <button role="radio" data-mode="spoilers" id="modeSpoilers"><b data-i18n="opt_spoilers"></b><span data-i18n="lv_spoilers"></span></button>
-      <button role="radio" data-mode="everything" id="modeEverything"><b data-i18n="opt_everything"></b><span data-i18n="lv_everything"></span></button>
+  <section class="w-pin">
+    <div><h2 data-i18n="w_pin"></h2><p data-i18n="w_pin_s"></p></div>
+    <div class="w-bar" aria-hidden="true">
+      <div class="w-tools"><i></i><span class="w-icon"><img src="icons/icon32.png" width="24" height="24" alt=""><em>12</em></span><svg viewBox="0 0 24 24"><path d="M20 11h-1V7a2 2 0 0 0-2-2h-4V4a2.500 2.500 0 0 0-5 0v1H4a2 2 0 0 0-2 2v4h1.500a2.500 2.500 0 0 1 0 5H2v4a2 2 0 0 0 2 2h4v-1.500a2.500 2.500 0 0 1 5 0V22h4a2 2 0 0 0 2-2v-4h1a2.500 2.500 0 0 0 0-5z"/></svg></div>
+      <div class="w-menu"><img src="icons/icon32.png" width="24" height="24" alt=""><span>Spoiler Blocker</span><svg viewBox="0 0 24 24"><path d="M16 3H8v2h1v6l-3 3v2h5v6h2v-6h5v-2l-3-3V5h1z"/></svg></div>
     </div>
-    <div class="ss-hint" data-i18n="w_pin"></div>
   </section>
-  <section class="ss-card w-private">
-    <b data-i18n="w_private_t"></b>
-    <span class="ss-hint" data-i18n="w_private"></span>
-  </section>
+  <p class="w-private" data-i18n="w_private"></p>
   <p class="ss-legal" data-i18n="not_affiliated"></p>
 </main>
 <script src="lib/i18n.js"></script>
+<script src="lib/settings.js"></script>
+<script src="lib/words.js"></script>
+<script src="lib/releases.js"></script>
+<script src="lib/lists.js"></script>
+<script src="content/plate.js"></script>
 <script src="welcome.js"></script>
 </body>
 </html>

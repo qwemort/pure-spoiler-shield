@@ -9,25 +9,31 @@
 </head>
 <body>
 <main class="ss-app">
-  <header class="ss-head">
-    <div class="ss-grow">
-      <div class="ss-name"><span class="ss-bar" aria-hidden="true"></span>Spoiler Blocker</div>
-      <div class="ss-tagline" data-i18n="tagline"></div>
-    </div>
-    <label class="ss-switch ss-main" data-i18n-title="main_switch">
-      <input type="checkbox" id="enabled" data-i18n-aria="main_switch"><span class="ss-track" aria-hidden="true"></span>
-    </label>
-  </header>
-
   <section class="ss-hero" id="hero">
-    <button type="button" class="ss-count" id="total">0</button>
+    <div class="ss-face" id="face" aria-hidden="true"></div>
     <div class="ss-hero-text">
+      <div class="ss-head">
+        <span class="ss-name">Spoiler Blocker</span>
+        <label class="ss-switch ss-main" data-i18n-title="main_switch">
+          <input type="checkbox" id="enabled" data-i18n-aria="main_switch"><span class="ss-track" aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="ss-count" id="total"></div>
       <div class="ss-count-label" id="totalLabel"></div>
-      <div class="ss-page" id="pageLine"></div>
-      <div class="ss-changed" id="changedLine" hidden><span data-i18n="site_changed"></span> <button class="ss-link" id="copyReport" data-i18n="copy_report"></button></div>
+      <div class="ss-acts">
+        <button class="ss-btn" id="onBtn" hidden data-i18n="turn_on"></button>
+        <button class="ss-btn" id="pauseBtn"></button>
+        <button class="ss-btn" id="siteBtn" hidden></button>
+      </div>
     </div>
   </section>
-  <div class="ss-weekline"><span id="weekLine"></span></div>
+  <div class="ss-changed" id="changedLine" hidden><span data-i18n="site_changed"></span> <button class="ss-link" id="copyReport" data-i18n="copy_report"></button></div>
+
+  <section class="ss-news" id="news" hidden>
+    <h2 id="newsTitle"></h2>
+    <ul id="newsList"></ul>
+    <button class="ss-btn" id="newsOk" data-i18n="news_ok"></button>
+  </section>
 
   <section class="ss-card ss-warn" id="permWarn" hidden>
     <div class="ss-title" data-i18n="perm_title"></div>
@@ -35,37 +41,21 @@
     <button class="ss-btn ss-btn-main" id="permBtn" data-i18n="perm_btn"></button>
   </section>
 
-  <section class="ss-card" id="shieldsBox">
-    <div class="ss-label" data-i18n="shields_title"></div>
+  <section class="ss-sec" id="shieldsBox">
+    <div class="ss-sec-head"><h2 data-i18n="shields_title"></h2><span class="ss-hint" id="weekLine"></span></div>
     <div id="shieldList" class="ss-shields"></div>
-    <div class="ss-hint ss-check" id="justAdded" hidden><span id="justAddedText"></span> <a id="ytCheck" target="_blank" rel="noopener noreferrer" data-i18n="yt_check"></a></div>
-    <button class="ss-btn ss-add" id="addBtn" data-i18n="add_shield"></button>
-    <div id="addBox" class="ss-addbox" hidden>
-      <input id="libSearch" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search_presets" data-i18n-aria="search_presets">
-      <div id="libList" class="ss-lib"></div>
-      <div class="ss-label" data-i18n="custom_title"></div>
-      <input id="cTitle" type="text" autocomplete="off" data-i18n-placeholder="custom_name_ph" data-i18n-aria="custom_name_ph">
-      <textarea id="cNames" rows="3" spellcheck="false" data-i18n-placeholder="custom_names_ph" data-i18n-aria="custom_names_ph"></textarea>
-      <div class="ss-hint" data-i18n="custom_names_hint"></div>
-      <button class="ss-btn ss-btn-main ss-btn-small" id="cAdd" data-i18n="custom_add"></button>
-      <div class="ss-hint ss-err" id="addErr" hidden></div>
+    <details class="ss-done-box" id="doneBox" hidden><summary id="doneTitle"></summary><div id="doneList"></div></details>
+    <div class="ss-add" id="addBox">
+      <input id="libSearch" type="search" autocomplete="off" spellcheck="false" maxlength="120" data-i18n-placeholder="add_ph" data-i18n-aria="add_ph">
+      <div id="libList" class="ss-lib" hidden></div>
+      <div class="ss-hint ss-err" id="addErr" role="alert" hidden></div>
+      <div class="ss-hint ss-check" id="justAdded" role="status" hidden><span id="justAddedText"></span> <a id="ytCheck" target="_blank" rel="noopener noreferrer" data-i18n="yt_check"></a></div>
     </div>
   </section>
 
-  <section class="ss-card ss-relay" id="relay" hidden>
-    <div class="ss-label" data-i18n="relay_title"></div>
-    <div class="ss-hint" data-i18n="relay_hint"></div>
+  <section class="ss-sec" id="relay" hidden>
+    <div class="ss-sec-head"><h2 data-i18n="relay_title"></h2></div>
     <div id="relayList" class="ss-relay-list"></div>
-  </section>
-
-  <section class="ss-card ss-share-main" id="shareBox">
-    <div class="ss-label" data-i18n="share_title"></div>
-    <div class="ss-hint" data-i18n="share_hint"></div>
-    <div class="ss-row2">
-      <button class="ss-btn ss-btn-small ss-btn-main" id="shareBtn" data-i18n="share_btn"></button>
-      <button class="ss-btn ss-btn-small" id="cardBtn" data-i18n="card_btn"></button>
-    </div>
-    <div class="ss-hint" id="shareNote" hidden></div>
   </section>
 
   <section class="ss-card ss-row-card" id="moreBox">
@@ -77,6 +67,16 @@
     <button class="ss-btn ss-btn-main ss-btn-small" id="moreBtn" data-i18n="more_sites_btn"></button>
   </section>
 
+  <section class="ss-card ss-review" id="review" hidden>
+    <div class="ss-title" id="reviewTitle" data-i18n="review_title"></div>
+    <div class="ss-hint" data-i18n="review_text"></div>
+    <div class="ss-row2">
+      <a class="ss-btn ss-btn-small ss-btn-main" id="reviewBtn" target="_blank" rel="noopener noreferrer" data-i18n="review_btn"></a>
+      <a class="ss-btn ss-btn-small ss-btn-ghost" id="reviewMissed" target="_blank" rel="noopener noreferrer" data-i18n="review_missed"></a>
+    </div>
+  </section>
+
+  <div class="ss-folds">
   <details class="ss-adv" id="adv">
     <summary data-i18n="adv_title"></summary>
     <div class="ss-adv-body">
@@ -85,10 +85,6 @@
         <label class="ss-switch"><input type="checkbox" id="media"><span class="ss-track" aria-hidden="true"></span><span data-i18n="media_toggle"></span></label>
         <label class="ss-switch"><input type="checkbox" id="hideAI"><span class="ss-track" aria-hidden="true"></span><span data-i18n="hide_ai"></span></label>
         <label class="ss-switch"><input type="checkbox" id="brand"><span class="ss-track" aria-hidden="true"></span><span data-i18n="brand_name"></span></label>
-        <div class="ss-row2">
-          <button class="ss-btn ss-btn-small" id="pauseBtn"></button>
-          <button class="ss-btn ss-btn-small" id="siteBtn" hidden></button>
-        </div>
       </section>
 
       <section class="ss-card">
@@ -100,8 +96,26 @@
         <label class="ss-field ss-col"><span data-i18n="trusted"></span><textarea id="trusted" rows="2" spellcheck="false" data-i18n-placeholder="trusted_ph"></textarea></label>
         <div class="ss-hint" data-i18n="trusted_hint"></div>
         <label class="ss-field ss-col"><span data-i18n="blocked"></span><textarea id="blocked" rows="2" spellcheck="false" data-i18n-placeholder="trusted_ph"></textarea></label>
+        <div class="ss-field" id="notBox" hidden><span id="notLine"></span><button class="ss-link" id="notClear" data-i18n="not_clear"></button></div>
       </section>
 
+      <section class="ss-card">
+        <div class="ss-row2"><button class="ss-btn ss-btn-small" id="exportBtn" data-i18n="backup_export"></button><button class="ss-btn ss-btn-small" id="importBtn" data-i18n="backup_import"></button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
+        <div class="ss-hint" id="backupNote" hidden></div>
+      </section>
+    </div>
+  </details>
+  <details class="ss-adv" id="shareBox">
+    <summary data-i18n="share_title"></summary>
+    <div class="ss-adv-body">
+      <section class="ss-card">
+        <div class="ss-hint" data-i18n="share_hint"></div>
+        <div class="ss-row2">
+          <button class="ss-btn ss-btn-small ss-btn-main" id="shareBtn" data-i18n="share_btn"></button>
+          <button class="ss-btn ss-btn-small" id="cardBtn" data-i18n="card_btn"></button>
+        </div>
+        <div class="ss-hint" id="shareNote" role="status" hidden></div>
+      </section>
       <section class="ss-card ss-share">
         <div class="ss-label" data-i18n="sl_title"></div>
         <input type="text" id="slAbout" maxlength="80" autocomplete="off" data-i18n-placeholder="sl_about_ph" data-i18n-aria="sl_about_ph">
@@ -116,31 +130,35 @@
         <input type="text" id="codeIn" maxlength="40000" autocomplete="off" spellcheck="false" data-i18n-placeholder="code_paste_ph" data-i18n-aria="code_paste_ph">
         <div class="ss-row2"><button class="ss-btn ss-btn-small" id="codeLoad" data-i18n="code_load"></button></div>
         <div class="ss-hint" id="codeNote" hidden></div>
-        <div class="ss-row2"><button class="ss-btn ss-btn-small" id="exportBtn" data-i18n="backup_export"></button><button class="ss-btn ss-btn-small" id="importBtn" data-i18n="backup_import"></button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
-        <div class="ss-hint" id="backupNote" hidden></div>
-      </section>
+</section>
     </div>
   </details>
-
-  <section class="ss-card ss-review" id="review" hidden>
-    <div class="ss-title" id="reviewTitle" data-i18n="review_title"></div>
-    <div class="ss-hint" data-i18n="review_text"></div>
-    <div class="ss-row2">
-      <a class="ss-btn ss-btn-small ss-btn-main" id="reviewBtn" target="_blank" rel="noopener noreferrer" data-i18n="review_btn"></a>
-      <a class="ss-btn ss-btn-small ss-btn-ghost" id="reviewMissed" target="_blank" rel="noopener noreferrer" data-i18n="review_missed"></a>
+  <details class="ss-adv" id="helpBox">
+    <summary data-i18n="help_title"></summary>
+    <div class="ss-adv-body ss-links">
+      <a id="missedLink" target="_blank" rel="noopener noreferrer" data-i18n="review_missed"></a>
+      <a id="mailLink" target="_blank" rel="noopener noreferrer" data-i18n="report_btn"></a>
+      <button class="ss-link" id="copyReport2" data-i18n="copy_report"></button>
     </div>
-  </section>
+  </details>
+  </div>
 
   <footer class="ss-foot">
     <div data-i18n="privacy_line"></div>
-    <div class="ss-zero"><span data-i18n="zero_net"></span> · <a id="srcLink" target="_blank" rel="noopener noreferrer" href="https://github.com/qwemort/pure-spoiler-shield" data-i18n="source_link"></a></div>
-    <div class="ss-links"><a id="reviewLink" target="_blank" rel="noopener noreferrer" data-i18n="review_btn"></a><a id="mailLink" target="_blank" rel="noopener noreferrer" data-i18n="report_btn"></a><a id="supportLink" target="_blank" rel="noopener noreferrer" href="https://buymeacoffee.com/purespoiler" data-i18n="support_link"></a><button class="ss-link" id="copyReport2" data-i18n="copy_report"></button></div>
+    <div><span data-i18n="zero_net"></span> · <a id="srcLink" target="_blank" rel="noopener noreferrer" href="https://github.com/qwemort/pure-spoiler-shield" data-i18n="source_link"></a></div>
+    <div class="ss-links2"><a id="reviewLink" target="_blank" rel="noopener noreferrer" data-i18n="review_btn"></a><a id="supportLink" target="_blank" rel="noopener noreferrer" href="https://buymeacoffee.com/purespoiler" data-i18n="support_link"></a></div>
     <div class="ss-legal" data-i18n="not_affiliated"></div>
   </footer>
 </main>
 <script src="lib/i18n.js"></script>
+<script src="lib/settings.js"></script>
 <script src="lib/words.js"></script>
 <script src="lib/releases.js"></script>
+<script src="lib/news.js"></script>
+<script src="lib/lists.js"></script>
+<script src="content/plate.js"></script>
+<script src="window/share.js"></script>
+<script src="window/backup.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

@@ -42,12 +42,23 @@ const errors = [];
 const netFromExtension = [];   // 1.4: the extension itself must not make a single network request
 ctx.on('request', (r) => { const u = r.url(); let fromExt = false; try { fromExt = !!r.serviceWorker() || (r.frame() && r.frame().url().startsWith('chrome-extension://')); } catch (e) { fromExt = false; } if (fromExt && /^(https?|wss?|ftp):/.test(u)) netFromExtension.push(u); });
 ctx.on('page', (pg) => pg.on('pageerror', (e) => errors.push(pg.url().slice(0, 60) + ': ' + e.message)));
-let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('serviceworker');
+let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('serviceworker'); for (let i = 0; i < 50 && !(await sw.evaluate(() => !!(globalThis.chrome && chrome.storage))); i++) await new Promise((r) => setTimeout(r, 100));   // the worker is a module since 1.6: give it a moment to start
 const ID = sw.url().split('/')[2];
 await new Promise((r) => setTimeout(r, 800));
 let welcome;
 for (let i = 0; i < 40 && !welcome; i++) { welcome = ctx.pages().find((p) => p.url().includes('welcome.html')); if (!welcome) await new Promise((r) => setTimeout(r, 200)); }
 ok(!!welcome, 'welcome page opens on install');
+{ // 1.6: the practice plate and the first choice
+  const W = welcome; await W.waitForSelector('#pick .w-tile'); const st = () => W.evaluate(() => chrome.storage.local.get('settings').then((r) => r.settings)); const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  ok(await W.locator('#pick .w-tile').count() === 8 && await W.evaluate(() => !!document.querySelector('#try > pss-plate')), 'welcome: eight titles and a covered practice block');
+  await W.click('#try'); ok(await W.evaluate(() => document.querySelector('#try > pss-plate').shadowRoot.querySelector('.in').dataset.state) === 'armed', 'welcome: first click asks'); await W.click('#try'); await pause(1000);
+  ok(await W.evaluate(() => !document.querySelector('#try > pss-plate') && !!document.querySelector('#try > pss-undo')), 'welcome: second click opens it');
+  await W.click('.w-tile[data-id="severance"]'); await pause(150); ok((await st()).shields.some((x) => x.preset === 'severance' && x.on), 'welcome: one press adds a list');
+  await W.fill('#own', 'fri'); await W.locator('#found button').first().click(); await pause(150); await W.fill('#own', 'My Show'); await W.press('#own', 'Enter'); await pause(150);
+  { const sh = (await st()).shields; ok(sh.some((x) => x.preset === 'frieren') && sh.some((x) => x.title === 'My Show') && (await W.locator('#sum').textContent()).includes('My Show'), 'welcome: the field finds a list and takes an own title', sh.map((x) => x.id)); }
+  for (const x of ['severance', 'frieren']) { await W.click(`.w-tile[data-id="${x}"]`); await pause(120); }
+  { const sh = (await st()).shields; const own = sh.find((x) => x.title === 'My Show'); await W.click(`.w-tile[data-id="${own.id}"]`); await pause(150); const left = (await st()).shields; ok(left.length === 1 && left[0].id === 'gta6', 'welcome: a second press takes it back', left); }
+}
 const ext = await ctx.newPage(); await ext.goto(`chrome-extension://${ID}/popup.html`);
 const setSettings = (patch) => ext.evaluate(async (p) => { const { settings } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: Object.assign({}, settings, p) }); }, patch);
 const GTA = (p) => Object.assign({ id: 'gta6', preset: 'gta6', mode: 'spoilers', action: 'blur', on: true }, p || {});
@@ -72,7 +83,7 @@ ok((await label(yt, '#v1')).includes('Hidden by list: GTA VI'), 'caption names t
 ok(await yt.$eval('#v1', (e) => e.getAttribute('aria-hidden')) === 'true', 'veiled card is hidden from screen readers too');
 ok(await gone(yt, '#s1') === true && await gone(yt, '#s2') === true && await gone(yt, '#s3') === false, '1.2: search suggestions naming the title hidden (any), "pasta recipe" stays');
 const cover = await yt.$eval('#v1', (e) => { const c = getComputedStyle(e, '::after'); return [c.backgroundColor, c.backdropFilter]; });
-ok(cover[0] === 'rgb(58, 62, 69)' && cover[1] === 'none', '1.4: the cover is a solid graphite bar (no glass: text cannot be read through it)', cover);
+ok(['rgb(21, 26, 33)', 'rgb(243, 244, 241)'].includes(cover[0]) && cover[1] === 'none', '1.6: the cover under the plate is solid (no glass: text cannot be read through it)', cover);
 // link under the veil must not open; first click arms, second shows
 await yt.click('#v1'); await wait(100);
 ok(yt.url() === url('www.youtube.test'), 'click on the veil does not open the video');
@@ -180,6 +191,7 @@ ok(await gone(x, '#tr1') === true && await gone(x, '#tr2') === false, 'X: trend 
 await setSettings({ media: true }); await wait(300);
 await rp.evaluate(() => { const p = document.createElement('shreddit-post'); p.setAttribute('post-title', 'Look at this screenshot'); const a = document.createElement('a'); a.id = 'pic'; a.href = '#'; const i = document.createElement('img'); i.width = 200; i.height = 120; i.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; a.appendChild(i); p.appendChild(a); document.body.appendChild(p);
   const b = document.createElement('a'); b.id = 'pic2'; b.href = '#'; const j = document.createElement('img'); j.width = 200; j.height = 120; j.src = i.src; b.appendChild(j); document.body.appendChild(b); }); await wait(400);
+await rp.bringToFront(); await wait(300);   // a page in the background draws its frames late
 ok(await veiled(rp, '#pic') === true, 'pictures toggle: a post picture on a page about the game is blurred');
 ok(await veiled(rp, '#pic2') === false, '1.2: a picture outside posts (menus, panels) stays');
 await setSettings({ media: false });
@@ -243,57 +255,69 @@ ok(!reg2.some((x) => x.id === 'pss-everywhere') && reg2.some((x) => x.id === 'ps
 console.log('8. Popup');
 await ext.reload(); await wait(400);
 ok(Number(((await ext.locator('#weekLine').textContent()).match(/all time: ([\d\s,.\u00a0]+)/) || [0, '0'])[1].replace(/\D/g, '')) >= 10, 'popup shows the all-time total and the week in one line', await ext.locator('#weekLine').textContent());
-ok(['spoilers hidden', 'spoilers dodged on this page', 'spoiler dodged on this page', 'Nothing to dodge here.'].includes(await ext.locator('#totalLabel').textContent()), 'hero label is one of the known voices', await ext.locator('#totalLabel').textContent());
+ok(['Open YouTube, Reddit or X.', 'spoilers dodged on this page', 'spoiler dodged on this page', 'No spoilers on this page.'].includes(await ext.locator('#totalLabel').textContent()), 'top line is one of the known voices', await ext.locator('#totalLabel').textContent());
+const R = (i) => ext.locator('.ss-shield').nth(i);
 ok(await ext.locator('.ss-shield').count() === 1 && (await ext.locator('.ss-shield-name').first().textContent()) === 'GTA VI', 'popup lists the GTA VI shield');
-ok(await ext.locator('.ss-shield').first().locator('.ss-seg').count() === 1 && await ext.locator('.ss-shield').first().locator('.ss-seg button').count() === 3, 'popup: one level bar with three levels, the rest is hidden');
-ok(!(await ext.locator('#adv').evaluate((d) => d.open)), 'popup: rarely needed settings sit under Advanced (closed)');
-await ext.locator('#adv > summary').click(); await wait(100);
-ok(await ext.locator('#pauseBtn').isVisible(), 'popup: Advanced opens and shows pause');
-await ext.locator('.ss-shield').first().locator('.ss-seg button').nth(0).click(); await wait(200);
+ok(await R(0).locator('.ss-seg').count() === 0 && await ext.locator('.ss-more').count() === 0, '1.6: a list is one row, its settings are folded');
+ok(await ext.locator('#pauseBtn').isVisible() && !(await ext.locator('#adv').evaluate((d) => d.open)), '1.6: pause is at the top, rare settings are folded');
+ok(await ext.evaluate(() => !!document.getElementById('face').shadowRoot.querySelector('svg[data-mood]')), '1.6: MUTE is in the window');
+await R(0).locator('.ss-chev').click(); await wait(100);
+await R(0).locator('.ss-seg button').nth(0).click(); await wait(200);
 ok((await getSettings()).shields[0].mode === 'light', 'popup: light level saves');
-ok((await ext.locator('.ss-shield .ss-hint').first().textContent()).length > 10, 'popup: level has a plain-words caption');
-await ext.locator('.ss-shield').first().locator('.ss-seg button').nth(2).click(); await wait(200);
+ok((await R(0).locator('.ss-hint').first().textContent()).length > 10, 'popup: level has a plain-words caption');
+await R(0).locator('.ss-seg button').nth(2).click(); await wait(200);
 ok((await getSettings()).shields[0].mode === 'everything', 'popup: shield mode saves');
-await ext.locator('.ss-shield .ss-mini').first().click(); await wait(150);
-await ext.locator('.ss-shield').first().locator('.ss-seg').nth(1).locator('button').nth(1).click(); await wait(200);
+await R(0).locator('.ss-seg').nth(1).locator('button').nth(1).click(); await wait(200);
 ok((await getSettings()).shields[0].action === 'remove', 'popup: shield action saves');
+ok(await R(0).locator('input[type="number"]').count() === 0, 'a game has no "watched up to" field');
+await R(0).locator('.ss-chip', { hasText: 'Trailers' }).click(); await wait(150); await R(0).locator('.ss-keep-own').fill('soundtrack'); await R(0).locator('.ss-keep-own').press('Enter'); await wait(200);
+{ const g = (await getSettings()).shields[0]; ok(JSON.stringify(g.allow) === '["trailers"]' && g.allowWords === 'soundtrack' && await R(0).locator('.ss-chip[aria-pressed="true"]').count() === 2, '1.6 keep visible: trailers and an own word are saved and shown', g); }
+await R(0).locator('.ss-chip', { hasText: 'soundtrack' }).click(); await wait(150); ok((await getSettings()).shields[0].allowWords === '', '1.6 keep visible: a second press removes the word');
 await setShields([GTA()]); await ext.reload(); await wait(400);
-await ext.click('#addBtn'); await ext.fill('#libSearch', 'fri'); await wait(100);
-ok(await ext.locator('#libList button').count() === 1 && (await ext.locator('#libList button').textContent()).includes('Frieren') && !(await ext.locator('#libList button').textContent()).includes('PRO'), 'popup: search finds Frieren, no PRO badge (free 1.1)');
-await ext.locator('#libList button').click(); await wait(150);
+await ext.fill('#libSearch', 'fri'); await wait(100);
+ok(await ext.locator('#libList button[data-id]').count() === 1 && (await ext.locator('#libList button').first().textContent()).includes('Frieren') && (await ext.locator('.ss-lib-own').textContent()).includes('fri'), '1.6: one field: finds Frieren and offers to add the text as it is');
+await ext.locator('#libList button').first().click(); await wait(150);
 let sh = (await getSettings()).shields;
-ok(sh.length === 2 && sh[1].preset === 'frieren' && sh[1].mode === 'everything', 'free: ready list added; anime starts at "everything"', sh);
-ok(await ext.locator('#libList button').isDisabled(), 'added ready list shows as added');
-for (const tt of ['Severance', 'Pluribus', 'Silo']) { await ext.fill('#cTitle', tt); await ext.click('#cAdd'); await wait(150); }
+ok(sh.length === 2 && sh[1].preset === 'frieren' && sh[1].mode === 'everything' && !(await ext.locator('#libList').isVisible()), 'free: ready list added; anime starts at "everything"; the field is empty again', sh);
+await ext.fill('#libSearch', 'frieren'); await wait(80); ok(await ext.locator('#libList button[data-id="frieren"]').isDisabled(), 'added ready list shows as added');
+await ext.fill('#libSearch', 'гарри поттер'); await wait(80); ok(await ext.locator('#libList button[data-id="harry-potter-hbo"]').count() === 1, '1.6: a list is found by its name in another language');
+for (const tt of ['Pluribus', 'Silo', 'Andor']) { await ext.fill('#libSearch', tt); await ext.locator('.ss-lib-own').click(); await wait(150); }
 sh = (await getSettings()).shields;
-ok(sh.filter((x) => !x.preset).length === 3 && sh[2].title === 'Severance', 'popup: 3 own titles added from the form', sh);
-await ext.fill('#cTitle', 'Andor'); await ext.click('#cAdd'); await wait(200);
-ok((await getSettings()).shields.filter((x) => !x.preset).length === 4 && !(await ext.locator('#addErr').isVisible()), '1.4: the 4th own title is accepted (no limit)');
+ok(sh.filter((x) => !x.preset).length === 3 && sh[2].title === 'Pluribus' && !(await ext.locator('#addErr').isVisible()), 'popup: own titles are added from the same field, no limit', sh);
 ok(await ext.locator('#justAdded').isVisible() && (await ext.locator('#ytCheck').getAttribute('href')).startsWith('https://www.youtube.com/results?search_query=Andor'), 'popup: after adding a title, "Check on YouTube" is a plain link with the title');
-await ext.locator('.ss-shield').nth(1).locator('.ss-mini', { hasText: 'Tune' }).click(); await wait(100);
-await ext.locator('.ss-shield').nth(1).locator('.ss-mini', { hasText: 'More' }).click(); await wait(100);
-ok(!(await ext.locator('.ss-more input[type="number"]').isDisabled()) && !/\bPro\b/.test(await ext.locator('.ss-more').textContent()), '1.4: "More" has every field open for everyone');
-await ext.locator('.ss-shield').nth(1).locator('.ss-x').click();
-ok((await ext.locator('.ss-shield').nth(1).locator('.ss-x').textContent()) === 'Sure?', 'delete asks first');
-await ext.locator('.ss-shield').nth(1).locator('.ss-x').click(); await wait(200);
-ok((await getSettings()).shields.length === 5, 'popup: delete asks once, then removes the shield');
+await R(4).locator('.ss-chev').click(); await wait(100); await R(4).locator('.ss-x').click();
+ok((await R(4).locator('.ss-x').textContent()) === 'Sure?', 'delete asks first');
+await R(4).locator('.ss-x').click(); await wait(200);
+ok((await getSettings()).shields.length === 4, 'popup: delete asks once, then removes the shield');
 ok(await ext.locator('#media').count() === 1, 'popup: pictures toggle exists');
-await ext.evaluate(() => { document.getElementById('adv').open = true; }); await ext.click('#pauseBtn'); await wait(150);
+await ext.click('#pauseBtn'); await wait(150);
 { const pu = (await ext.evaluate(() => chrome.storage.local.get('settings'))).settings.pausedUntil; ok(pu > Date.now() && pu - Date.now() <= 5 * 60000 + 3000, 'pause button works: 5 minutes'); }
-ok((await ext.locator('#pauseBtn').textContent()) === 'Resume now', 'pause button turns into "Resume now"');
+ok((await ext.locator('#pauseBtn').textContent()) === 'Turn back on' && (await ext.locator('#total').textContent()).startsWith('Paused until'), 'pause button turns into "Turn back on"');
+ok(await ext.evaluate(() => document.getElementById('face').shadowRoot.querySelector('svg').dataset.mood) === 'pause', '1.6: MUTE closes his eyes on pause');
 await ext.click('#pauseBtn');
 ok(await ext.locator('#proBox, #key, #buyBtn, #activate, #removeLic').count() === 0 && !/\bPro\b|\bPRO\b|Gumroad|licen[sc]e/.test(await ext.locator('body').innerText()), '1.4: no Pro, key, buy or license anywhere in the window');
-await setShields([GTA(), { id: 'one-piece', preset: 'one-piece', mode: 'everything', action: 'blur', on: true }]); await wait(300);
-await ext.locator('.ss-shield').nth(1).locator('.ss-mini', { hasText: 'Tune' }).click(); await wait(100);
-await ext.locator('.ss-shield').nth(1).locator('.ss-mini', { hasText: 'More' }).click(); await wait(100);
-const upto = ext.locator('.ss-more input[type="number"]');
-ok(!(await upto.isDisabled()), '"watched up to" can be filled');
-await upto.fill('1190'); await upto.dispatchEvent('change'); await wait(200);
-ok((await getSettings()).shields[1].upTo === 1190, '"watched up to" saves');
-await ext.locator('.ss-shield').first().locator('.ss-mini', { hasText: 'Tune' }).click(); await wait(100);
-ok(await ext.locator('.ss-shield').first().locator('.ss-mini', { hasText: 'More' }).count() === 1, 'GTA VI has "More" too');
-await ext.locator('.ss-shield').first().locator('.ss-mini', { hasText: 'More' }).click(); await wait(100);
-ok(await ext.locator('.ss-shield').first().locator('input[type="number"]').count() === 0, 'a game has no "watched up to" field');
+await setShields([GTA(), { id: 'one-piece', preset: 'one-piece', mode: 'everything', action: 'blur', on: true }, { id: 'severance', preset: 'severance', mode: 'everything', action: 'blur', on: true }]); await ext.reload(); await wait(400);
+await R(1).locator('.ss-mark').click(); await wait(100);
+ok(await ext.evaluate(() => document.activeElement.dataset.key) === 'upTo', '1.6: "Set episode" opens the row and puts the cursor into the episode');
+await ext.keyboard.type('1190'); await ext.keyboard.press('Tab'); await wait(200);
+{ const o = (await getSettings()).shields[1]; ok(o.upTo === 1190 && !o.season, '"watched up to" saves; an anime needs no season', o); }
+await R(1).locator('.ss-plus').click(); await wait(150); ok((await getSettings()).shields[1].upTo === 1191 && (await R(1).locator('.ss-shield-sub').textContent()) === 'Episode 1191', '1.6: +1 on the row');
+await R(2).locator('.ss-mark').click(); await wait(100); await ext.keyboard.type('4'); await ext.keyboard.press('Tab'); await wait(200);
+{ const o = (await getSettings()).shields[2]; ok(o.upTo === 4 && o.season === 1 && (await R(2).locator('.ss-shield-sub').textContent()) === 'Season 1, episode 4', '1.6: a show gets season 1 by itself', o); }
+await ext.evaluate(() => chrome.storage.local.get('stats').then(({ stats }) => chrome.storage.local.set({ stats: Object.assign({}, stats, { by: { gta6: 43 } }) }))); await ext.reload(); await wait(400);
+await R(0).locator('.ss-finish').click(); await wait(200);
+{ const g = (await getSettings()).shields[0]; const b = await ext.locator('.ss-bye').innerText(); ok(g.on === false && /^\d{4}-\d{2}-\d{2}$/.test(g.done) && b.includes('43') && b.includes('You can see everything now'), '1.6: "Finished": the list is off, MUTE tells how many he hid', [g, b]); }
+await ext.locator('.ss-bye .ss-link').first().click(); await wait(200); { const g = (await getSettings()).shields[0]; ok(g.on === true && !g.done, '1.6: "Bring back" turns it on again', g); }
+await R(0).locator('.ss-finish').click(); await wait(150); await ext.reload(); await wait(400);
+ok(await ext.locator('.ss-bye').count() === 0 && await ext.locator('.ss-shield').count() === 2 && (await ext.locator('#doneTitle').textContent()) === 'Finished: 1', '1.6: next time a finished title waits in its own fold');
+await ext.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+await ext.locator('.ss-done-row .ss-link').first().click(); await wait(150); ok((await getSettings()).shields[0].on === true, '1.6: and can be brought back from there');
+ok(await ext.locator('#news').isHidden(), '1.6: no "what is new" after a first install');
+await ext.evaluate(() => chrome.storage.local.set({ fresh: { v: SS.NEWS.version, seen: false, off: [] } })); await ext.reload(); await wait(400);
+ok(await ext.locator('#news').isVisible() && await ext.locator('#newsList li').count() === 3, '1.6: after an update the window tells what is new');
+await ext.click('#newsOk'); await wait(100); await ext.reload(); await wait(400); ok(await ext.locator('#news').isHidden(), '1.6: once');
+await R(0).locator('.ss-chev').click(); ok(await R(0).locator('.ss-tag').count() === 1, '1.6: a new place carries NEW'); await R(0).locator('.ss-chip').first().click(); await wait(150); ok(await R(0).locator('.ss-tag').count() === 0, '1.6: until it is used');
+await ext.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
 await ext.locator('#trusted').fill('@TrustedGuy\nr/anime'); await wait(600);
 ok((await getSettings()).trusted.includes('r/anime'), 'trusted list saves');
 ok(await ext.locator('#hideAI').isChecked() && await ext.locator('#exportBtn').isVisible() && await ext.locator('#importBtn').isVisible(), 'AI toggle on by default, backup buttons shown');
@@ -312,14 +336,14 @@ for (let i = 0; i < 2; i++) { await ext.reload(); await wait(400); }
 ok((await ext.evaluate(() => chrome.storage.local.get('reviewShows'))).reviewShows === 2, 'review card: each opening counts once (1.5.0)');
 await ext.reload(); await wait(400);
 ok(!(await ext.locator('#review').isVisible()), 'review card: not shown a third time (1.5.0)');
-// 1.5.0: "next up" — GTA VI is out, so the nearest big releases are offered in one click
+// "next up": the nearest big releases, one click each. Counted from the dates in the package, so the test does not go stale with time
 await setShields([GTA()]); await ext.reload(); await wait(400);
 const relayN = await ext.locator('#relayList .ss-relay-btn').count();
-ok(await ext.locator('#relay').isVisible() && relayN >= 1 && relayN <= 5, 'next up: shown when no list waits for a release, 1-5 releases (1.5.0)', relayN);
-const firstRelay = (await ext.locator('#relayList .ss-relay-name').first().textContent()).replace(/^\+ /, '');
-await ext.locator('#relayList .ss-relay-btn').first().click(); await wait(400);
-const shAfter = (await getSettings()).shields;
-ok(shAfter.length === 2 && shAfter[1].preset && !(await ext.locator('#relay').isVisible()), 'next up: one click adds the list, and the card goes once a list waits for a release (1.5.0)', [firstRelay, shAfter]);
+const ahead = await ext.evaluate(() => Math.min(5, Object.values(SS.RELEASES).filter((r) => SS.daysUntil(r.date) >= 0).length));
+ok(relayN === ahead && await ext.locator('#relay').isVisible() === (ahead > 0), 'next up: up to five nearest releases, hidden when there are none', [relayN, ahead]);
+if (ahead) { const firstRelay = await ext.locator('#relayList .ss-relay-name').first().textContent(); await ext.locator('#relayList .ss-relay-btn').first().click(); await wait(400);
+  const shAfter = (await getSettings()).shields; ok(shAfter.length === 2 && shAfter[1].preset && !(await ext.locator('#relayList').innerText()).includes(firstRelay), 'next up: one click adds the list and takes it out of the row', [firstRelay, shAfter]); }
+await ext.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
 ok(await ext.locator('#copyReport2').isVisible(), 'problem report can be copied any time, from the footer (1.5.0)');
 ok(fs.readdirSync(path.join(EXT, '_locales')).length === 13, '13 languages packed');
 
@@ -328,7 +352,7 @@ console.log('9. 1.2: TikTok and Instagram (free after allowing), media only in p
   const reg = await sw.evaluate(async () => (await chrome.scripting.getRegisteredContentScripts()).map((x) => x.id + ':' + x.matches.length));
   ok(reg.some((x) => x.startsWith('pss-more:')), 'Google/TikTok/Instagram script registered once access is there', reg);
   // the test build reaches *.test only: register the same files there (the real build uses tiktok.com / instagram.com)
-  await sw.evaluate(async () => { await chrome.scripting.registerContentScripts([{ id: 'pss-test-more', matches: ['*://*.tiktok.test/*', '*://*.instagram.test/*'], js: ['lib/words.js', 'content/sites.js', 'content/shield.js'], css: ['content/shield.css'], runAt: 'document_start' }]); });
+  await sw.evaluate(async () => { await chrome.scripting.registerContentScripts([{ id: 'pss-test-more', matches: ['*://*.tiktok.test/*', '*://*.instagram.test/*'], js: ['lib/words.js', 'lib/releases.js', 'lib/settings.js', 'content/sites.js', 'content/plate.js', 'content/memory.js', 'content/shield.js'], css: ['content/shield.css'], runAt: 'document_start' }]); });
   await setSettings({ media: true, shields: [{ id: 'one-piece', preset: 'one-piece', mode: 'spoilers', action: 'blur', on: true }] });
   const tt = await ctx.newPage(); await tt.goto(url('www.tiktok.test', '/search?q=one+piece')); await wait(900);
   ok(await veiled(tt, '#t1') === true, 'TikTok: "One Piece 1198 ending explained" — the whole item (preview + caption) is covered');
@@ -345,9 +369,9 @@ console.log('9. 1.2: TikTok and Instagram (free after allowing), media only in p
   await tt.$eval('#t1', (e) => { e.style.width = '120px'; }); await wait(250);
   ok(await tt.$eval('#t1', (e) => e.classList.contains('pss-tiny')), 'a veil that becomes narrow switches to the small shield (resize)');
   await tt.click('#t3'); await tt.click('#t3');
-  ok(await veiled(tt, '#t3') === false && await tt.$eval('#t3', (e) => e.classList.contains('pss-fading')), 'shown on purpose: shown at once, the veil fades out on top');
-  await wait(400);
-  ok(await tt.$eval('#t3', (e) => !e.classList.contains('pss-fading')), 'the fade ends by itself');
+  ok(await veiled(tt, '#t3') === false && await tt.$eval('#t3', (e) => e.classList.contains('pss-leaving') && getComputedStyle(e, '::after').content === 'none'), 'shown on purpose: shown at once, only MUTE is still leaving');
+  await wait(6500);
+  ok(await tt.$eval('#t3', (e) => !e.classList.contains('pss-leaving') && !e.querySelector('pss-plate, pss-undo')), 'and nothing of ours is left on the block');
   const tv = await ctx.newPage(); await tv.goto(url('www.tiktok.test', '/@logposeee/video/123')); await wait(900);
   ok(await veiled(tv, '#pl') === true && await tv.$eval('#pl', (e) => e.classList.contains('pss-video')), 'TikTok video page: spoiler video covered with the thick veil');
   ok(await tv.$eval('#vid', (v) => v.muted === true && v.paused === true), 'TikTok video page: video paused and muted');

@@ -1,17 +1,19 @@
 /*!
  * Pure Spoiler Shield — page side. Runs on YouTube, Reddit and X (and, if the person allows it, on every site).
  * Reads only the text of the page in this browser, judges it with lib/words.js and hides blocks that may spoil
- * the game. Nothing is stored about pages and nothing is sent anywhere; the only message out is "N blocks hidden"
- * to the extension's own background (for the counter on the icon).
+ * the game. Nothing is sent anywhere; the only message out is "N blocks hidden" to the extension's own background (for the
+ * counter on the icon). The only thing kept about a page is the code of a post the person marked "not a spoiler" (memory.js).
  * Firefox note (DECISIONS 25.10.2026): shared code goes through globalThis, never window.
  */
 (() => {
   'use strict';
   if (globalThis.__pureSpoilerShield) return;
   globalThis.__pureSpoilerShield = true;
-  const SS = globalThis.SS;
+  const SS = globalThis.SS; const PL = globalThis.SS_PLATE;
   const api = globalThis.browser && globalThis.browser.runtime ? globalThis.browser : globalThis.chrome;
-  const t = (k, ...v) => { let m = ''; try { m = api.i18n.getMessage(k) || ''; } catch (e) { m = ''; } return (m || k).replace(/\{(\d+)\}/g, (a, i) => (v[i] != null ? v[i] : a)); };
+  // read once at the start: after an update an old tab keeps working, but it can no longer ask the extension for its texts
+  const texts = {}; for (const k of 'veil_author veil_label veil_label_own veil_confirm pl_show pl_show_s pl_ep pl_lang pl_out pl_comments pl_author pl_seen pl_sure pl_sure_s pl_again pl_back pl_not pl_not_ok fold_comments fold_confirm media_label player_label'.split(' ')) { try { texts[k] = api.i18n.getMessage(k); } catch (e) { /* the key itself is shown */ } }
+  const t = (k, ...v) => (texts[k] || k).replace(/\{(\d+)\}/g, (a, i) => (v[i] != null ? v[i] : a));
 
   /* ---------------------------------------------------------------- sites */
   const host = location.hostname.toLowerCase();
@@ -46,13 +48,11 @@
   const COMPOSE_PATH = { reddit: /\/submit\b/, x: /\/compose\//, youtube: /^\/upload/ }[SITE];
 
   /* ---------------------------------------------------------------- settings */
-  const DEFAULT_SHIELDS = [{ id: 'gta6', preset: 'gta6', mode: 'spoilers', action: 'blur', on: true }];
-  const DEFAULTS = { enabled: true, comments: true, media: false, offSites: [], pausedUntil: 0, protectUntil: '', everywhere: true, shields: DEFAULT_SHIELDS, hideAI: true, brand: true, trusted: '', blocked: '' };
-  let S = Object.assign({}, DEFAULTS); let shields = [];
+  let S = SS.settingsOf(null); let shields = [];
   function active() {
     if (!S.enabled || !shields.length) return false;
-    if (S.pausedUntil && Date.now() < S.pausedUntil) return false;
-    if ((S.offSites || []).includes(siteKey())) return false;
+    if (SS.isPaused(S)) return false;
+    if (S.offSites.includes(siteKey())) return false;
     if (S.protectUntil && Date.now() > Date.parse(S.protectUntil + 'T23:59:59')) return false;
     return true;
   }
@@ -63,8 +63,11 @@
   const textVeils = new WeakMap();  // veil put by the text search → its reason (to move it one block up when narrow)
   let holders = new WeakMap();      // covered parent → Set of the blocks whose text needs it covered
   const veiled = new Set();
+  let tally = {};                  // 1.6: how many for each list ("I hid 43 spoilers from you"), only on this device
+  const count = (key) => { if (key) tally[key] = (tally[key] || 0) + 1; };
   function report(n) {   // one message per scan batch, only "how many" — nothing about the page
-    if (n) try { api.runtime.sendMessage({ type: 'pss:hidden', n }).catch(() => {}); } catch (e) { /* extension reloaded */ }
+    const by = tally; tally = {};
+    if (n) try { api.runtime.sendMessage({ type: 'pss:hidden', n, by }).catch(() => {}); } catch (e) { /* extension reloaded */ }
   }
 
   let pageCtx = false; let contexts = new Set(); let ctxLabel = ''; let lastUrl = '';
@@ -158,19 +161,80 @@
 
   /* ---------------------------------------------------------------- veil / fold / gone */
   const labelFor = (res) => (res.reason === 'author' ? t('veil_author') : t(res.own ? 'veil_label_own' : 'veil_label', res.label));   // the caption names the list or the person's own title, never the word that matched
+  const whyOf = new WeakMap();          // covered element → the result that covered it (what the plate says, "hide again")
+  /** Words of the plate: the list's name, never the word that matched; the episode; "out tomorrow" in the last week. */
+  function plateText(el) {
+    const res = whyOf.get(el) || {}; const fold = el.classList.contains('pss-fold');
+    const days = res.day ? SS.daysUntil(res.day) : null;
+    let full = t('pl_show');
+    const se = (s, e) => (s ? 'S' + s + 'E' + e : String(e)); const both = res.es && res.as;    // "Episode S2E1. You are on S1E3"
+    if (res.ep) full = t('pl_ep', se(both || res.es > 1 ? res.es : 0, res.ep), se(both ? res.as : 0, res.at));
+    else if (days !== null && days >= 0 && days <= 7) {
+      let when = '';
+      try { when = new Intl.RelativeTimeFormat(t('pl_lang'), { numeric: 'auto' }).format(days, 'day'); } catch (e) { when = ''; }
+      if (when) { full = t('pl_out', when); full = full.charAt(0).toUpperCase() + full.slice(1); }
+    }
+    const title = fold ? t('pl_comments', ctxLabel) : (res.reason === 'author' ? t('pl_author') : (res.label || ctxLabel || ''));
+    return { title, full, short: t('pl_show_s'), seen: canMark(res) ? t('pl_seen') : '', sure: t('pl_sure'), sureS: t('pl_sure_s'), again: t('pl_again'), face: S.brand !== false };
+  }
+  /** "Already watched" moves the person's place in a list, so it is offered only on the sites this extension knows: any other page could
+   *  write "episode 99999" and stretch the button over itself. */
+  const canMark = (res) => !!res.ep && SITE !== 'generic' && (res.ep > res.at || !!res.as || res.at < 60);        // on 1190 of a long series "S2E3" would throw the place away
+  /* Plates are drawn for what is on the screen or close to it; the rest of a long feed keeps the plain cover until it comes near. */
+  const NEAR = 400;
+  const waiting = new WeakSet();        // covered, far from the screen: the plate comes when they are near
+  const near = typeof IntersectionObserver === 'function' ? new IntersectionObserver((list) => {
+    const jobs = [];
+    for (const e of list) if (e.isIntersecting) { near.unobserve(e.target); waiting.delete(e.target); if (isCovered(e.target)) jobs.push({ el: e.target, rect: e.boundingClientRect, o: plateText(e.target) }); }
+    if (jobs.length) PL.mount(jobs);
+  }, { rootMargin: NEAR + 'px' }) : null;
+  const isCovered = (el) => el.classList.contains('pss-veil') || el.classList.contains('pss-fold');
+  /* The page's own colours: read when something is covered, again when the page has loaded and when the site switches its theme. */
+  let light = null;
+  function readTheme(el) { const v = PL.themeOf(el) === 'light'; if (v !== light) { light = v; document.documentElement.classList.toggle('pss-light', v); } }
+  let themeQueued = false;
+  function themeChanged() {
+    if (themeQueued) return; themeQueued = true;
+    setTimeout(() => { themeQueued = false; const x = document.querySelector('.pss-veil, .pss-fold'); if (x) { readTheme(x); PL.retheme(); } }, 60);
+  }
+  new MutationObserver((l) => { if (l.some((m) => m.attributeName !== 'class' || (m.oldValue || '').replace(/\s*pss-\S+/g, '').trim() !== m.target.className.replace(/\s*pss-\S+/g, '').trim())) themeChanged(); })
+    .observe(document.documentElement, { attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'dark', 'data-theme', 'data-color-mode', 'theme'] });
+  window.addEventListener('load', themeChanged);
+  function drawPlates(items, rs) {
+    const one = items.find((x, i) => rs[i] && isCovered(x)); if (one) readTheme(one);
+    const jobs = [];
+    items.forEach((x, i) => {
+      const r = rs[i];
+      if (!r || !isCovered(x) || PL.has(x)) return;
+      if (!r.width || !r.height || r.bottom < -NEAR || r.top > innerHeight + NEAR) { if (near) { near.observe(x); waiting.add(x); } return; }
+      jobs.push({ el: x, rect: r, o: plateText(x) });
+    });
+    if (jobs.length) PL.mount(jobs);
+  }
+  /* A site redrew a covered block and threw our plate away, or took the block out and put it back: draw it again, at most three
+   * times in ten seconds (the cover under it never went). */
+  const redrawn = new WeakMap();
+  function plateLost(el) {
+    if (!el || el.nodeType !== 1 || !isCovered(el)) return;
+    const now = Date.now(); let r = redrawn.get(el); if (!r || now - r.at > 10000) redrawn.set(el, r = { at: now, n: 0 });
+    PL.drop(el); if (++r.n <= 3) measureLater(el);
+  }
+  const replate = (el) => { if (isCovered(el) && !PL.has(el) && !waiting.has(el) && !toMeasure.has(el)) plateLost(el); };
+
   function veil(el, res) {
     if (offLimits(el)) return false;
     if (COMPOSE_PATH && COMPOSE_PATH.test(location.pathname)) return false;            // writing a post: never
     if (el.matches(EDITOR) || el.closest(EDITOR) || el.querySelector(EDITOR)) return false;
     const why = res.reason + '|' + res.key;
     if (el.classList.contains('pss-veil')) {       // already hidden: keep it, but the reason may have changed
-      if (el.dataset.pssReason !== why) { el.dataset.pssReason = why; el.dataset.pssBase = el.dataset.pssLabel = labelFor(res); }
+      if (el.dataset.pssReason !== why) { el.dataset.pssReason = why; el.dataset.pssBase = el.dataset.pssLabel = labelFor(res); whyOf.set(el, res); PL.drop(el); measureLater(el); }
       return false;
     }
     const outer = el.parentElement && el.parentElement.closest('.pss-veil');
     if (outer) return false;                        // a bigger veil already covers it
     for (const inner of el.querySelectorAll('.pss-veil')) unveil(inner);   // one veil per item, not a veil on a veil
-    el.classList.remove('pss-fading');
+    PL.noUndo(el);
+    whyOf.set(el, res);
     // 1.5.0: inside the video player only (end-screen tiles are absolute there), so a feed never pays for a style read per veil
     if (PLAYER_TILE && el.matches(PLAYER_TILE)) { try { const pos = getComputedStyle(el).position; el.classList.toggle('pss-pos', pos === 'absolute' || pos === 'fixed' || pos === 'sticky'); } catch (e) { /* ignore */ } }
     el.classList.add('pss-veil');
@@ -246,13 +310,17 @@
       items.forEach((x, i) => {
         const r = rs[i];
         if (!x.classList.contains('pss-veil')) return;
+        whyOf.has(x) || whyOf.set(x, {});
         sizeClasses(x, r ? r.width : 0, r ? r.height : 0);
         if (keepSel) for (const k of x.querySelectorAll('.pss-keep')) { try { if (getComputedStyle(k).position === 'static') k.classList.add('pss-keep-rel'); } catch (e) { /* ignore */ } }
         if (resizer && x.classList.contains('pss-veil')) try { resizer.observe(x); } catch (e) { /* ignore */ }
       });
+      drawPlates(items, rs);
       runMedia();
     };
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else Promise.resolve().then(run);
+    // the next frame; if the browser draws no frames now (a tab in the background, a busy page), a quarter of a second
+    let ran = false; const go = () => { if (!ran) { ran = true; run(); } };
+    requestAnimationFrame(go); setTimeout(go, 250);
   }
   function restoreAria(el) {
     if (!el.hasAttribute('data-pss-aria')) return;
@@ -265,22 +333,19 @@
     if (el.classList.contains('pss-removed')) { el.classList.remove('pss-gone', 'pss-removed'); veiled.delete(el); }
     if (!el.classList.contains('pss-veil')) return;
     const done = () => {
-      el.classList.remove('pss-veil', 'pss-small', 'pss-tiny', 'pss-line', 'pss-armed', 'pss-pos');
+      el.classList.remove('pss-veil', 'pss-small', 'pss-tiny', 'pss-line', 'pss-armed');
+      if (!el.classList.contains('pss-leaving')) el.classList.remove('pss-pos');        // else it goes together with the plate
       delete el.dataset.pssLabel; delete el.dataset.pssReason; delete el.dataset.pssBase; delete el.dataset.pssUp;
       textVeils.delete(el);
       for (const k of el.querySelectorAll('.pss-keep')) k.classList.remove('pss-keep', 'pss-keep-rel');
     };
     if (resizer) try { resizer.unobserve(el); } catch (e) { /* ignore */ }
+    if (near) { near.unobserve(el); waiting.delete(el); }
+    if (!smooth) PL.drop(el);          // shown on purpose: the plate says goodbye itself (onClick)
     restoreAria(el);
     unsilence(el);
     veiled.delete(el);
     done();
-    // 1.2: shown on purpose → a copy of the veil fades out (≈0.18 s). The block itself is shown at once, so nothing
-    // depends on a timer (Firefox may hold timers back); if the fade never ends, it stays invisible and click-through.
-    if (smooth && !(globalThis.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      el.classList.add('pss-fading');
-      el.addEventListener('animationend', () => el.classList.remove('pss-fading'), { once: true });
-    }
   }
   /** "Remove" shields: the block is simply not shown (no veil, nothing to click). */
   function removeBlock(el) {
@@ -297,20 +362,11 @@
    * many times I click". An opened element is remembered with where it was opened (address) and which thing it was
    * (the card's own link, else the beginning of its text); a recycled element showing something else is judged again.
    */
-  let opened = new WeakMap();
-  const idOf = (el) => { const a = el.matches && el.matches('a[href]') ? el : (el.querySelector ? el.querySelector('a[href]') : null); return a ? String(a.getAttribute('href') || '').split('#')[0].slice(0, 200) : ''; };
-  const headOf = (el) => SS.normalize(joinedText(el, 300)).slice(0, 40);
+  const memory = globalThis.SS_MEMORY(SITE, joinedText);
   // the video page opened by the person stays open while it is the same video (a time stamp or list in the address changes href)
-  let openedWatch = '';
+  let openedWatch = ''; let openedFold = '';        // and the comments of a page stay open while it is the same page
   const watchKey = () => location.pathname + '|' + (new URLSearchParams(location.search).get('v') || '');
-  function markOpened(el) { try { opened.set(el, { url: location.href, id: idOf(el), head: idOf(el) ? '' : headOf(el) }); } catch (e) { /* ignore: not an element */ } }
-  function isOpened(el) {
-    const o = opened.get(el);
-    if (!o) return false;
-    if (o.url !== location.href || (o.id ? idOf(el) !== o.id : headOf(el) !== o.head)) { opened.delete(el); return false; }
-    return true;
-  }
-  function hide(el, res) { if (isOpened(el)) return false; return res.action === 'remove' ? removeBlock(el) : veil(el, res); }
+  function hide(el, res) { if (memory.isOpen(el) || memory.isHarmless(el)) { unveil(el); return false; } const done = res.action === 'remove' ? removeBlock(el) : veil(el, res); if (done) count(res.key); return done; }
 
   function checkCard(el, isItem) {
     if (!el || !el.isConnected || el.nodeType !== 1) return 0;
@@ -327,8 +383,8 @@
     if (isBlocked(el)) { seen.set(el, { sig: 'author', revealed: false }); return hide(el, { reason: 'author', label: '', key: 'author', action: 'blur' }) ? 1 : 0; }
     const sig = textOf(el);
     const st = seen.get(el);
-    if (st && st.sig === sig) return 0;                                                  // nothing changed
-    if (isOpened(el)) { seen.set(el, { sig, revealed: true }); return 0; }               // opened by the person: stays open
+    if (st && st.sig === sig) { replate(el); return 0; }                                  // nothing changed
+    if (memory.isOpen(el)) { seen.set(el, { sig, revealed: true }); return 0; }               // opened by the person: stays open
     seen.set(el, { sig, revealed: false });
     const res = isTrusted(el) ? null : judgeText(sig, pageCtx);
     if (res) return hide(el, res) ? 1 : 0;
@@ -341,22 +397,20 @@
     const s = joinedText(el, 1000) + ' ' + (el.getAttribute('aria-label') || '');
     // 1.2: search suggestions are judged as "everything": "one piece son of roger" has no spoiler word, but a
     // suggestion is exactly where a spoiler jumps at you while you type (Антон 06.11). Search results stay as they were.
-    const hideIt = !!judgeText(s, false, 'everything');
-    if (hideIt !== el.classList.contains('pss-gone')) { el.classList.toggle('pss-gone', hideIt); return hideIt ? 1 : 0; }
+    const res = judgeText(s, false, 'everything'); const hideIt = !!res;
+    if (hideIt !== el.classList.contains('pss-gone')) { el.classList.toggle('pss-gone', hideIt); if (hideIt) count(res.key); return hideIt ? 1 : 0; }
     return 0;
   }
 
   function checkFold(el) {
     if (!S.comments || !pageCtx || pageTrusted()) { unfold(el); return 0; }
-    const st = seen.get(el);
-    if (st && st.revealed && st.url === location.href) return 0;
-    if (el.classList.contains('pss-fold')) return 0;
-    seen.set(el, { revealed: false, url: location.href });
+    if (openedFold === location.href || el.classList.contains('pss-fold')) return 0;
     el.classList.add('pss-fold');
     el.dataset.pssBase = el.dataset.pssLabel = t('fold_comments', ctxLabel);
+    PL.noUndo(el); measureLater(el); count(Array.from(contexts)[0]);
     return 1;
   }
-  function unfold(el) { el.classList.remove('pss-fold', 'pss-armed'); delete el.dataset.pssLabel; delete el.dataset.pssBase; }
+  function unfold(el) { PL.drop(el); el.classList.remove('pss-fold', 'pss-armed'); delete el.dataset.pssLabel; delete el.dataset.pssBase; }
 
   /*
    * Pictures and videos on a page about a protected title (leaks are often a photo with no words).
@@ -425,8 +479,9 @@
         }
       }
       if (!box || box === document.body || seen.get(box) || offLimits(box)) continue;
+      if (memory.isOpen(box) || (memory.any() && memory.knows(codeOf(box, { reason: 'media' })))) continue;
       seen.set(box, { sig: 'media', revealed: false });
-      if (veil(box, { reason: 'media', label: ctxLabel, key: 'media' })) { box.dataset.pssBase = box.dataset.pssLabel = t('media_label', ctxLabel); n++; }
+      if (veil(box, { reason: 'media', label: ctxLabel, key: 'media' })) { box.dataset.pssBase = box.dataset.pssLabel = t('media_label', ctxLabel); count(Array.from(contexts)[0]); n++; }
     }
     if (n) report(n);
   }
@@ -526,10 +581,11 @@
     const meta = SITE === 'youtube' ? document.querySelector('ytd-watch-metadata, #above-the-fold') : null;
     const st = seen.get(player);
     if (st && st.sig === sig) return 0;
-    if (res && openedWatch === watchKey()) { seen.set(player, { sig, revealed: true }); return 0; }   // opened by the person: same video stays open
+    if (res && (openedWatch === watchKey() || memory.isPageHarmless())) { seen.set(player, { sig, revealed: true }); return 0; }   // opened by the person: same video stays open
     seen.set(player, { sig, revealed: false });
     if (!res) { unveil(player); if (meta) unveil(meta); playerVeiled = false; return 0; }
-    veil(player, res); player.dataset.pssBase = player.dataset.pssLabel = t('player_label', res.label);
+    if (veil(player, res)) count(res.key);
+    player.dataset.pssBase = player.dataset.pssLabel = t('player_label', res.label);
     if (meta) veil(meta, res);
     playerVeiled = true; silence(player);
     return 1;
@@ -696,7 +752,7 @@
   }
   function cover(b, target, res) {
     const st = seen.get(b);
-    if (isOpened(target) || isOpened(b)) return 0;
+    if (memory.isOpen(target) || memory.isOpen(b) || (b !== target && memory.isHarmless(b))) return 0;
     if (st && st.target && st.target !== target) release(b, st);
     let done = hide(target, res);
     let on = target.classList.contains('pss-veil') || target.classList.contains('pss-removed') || !!(target.parentElement && target.parentElement.closest('.pss-veil'));
@@ -738,7 +794,7 @@
     if (ps !== lastUrl) {
       const before = Array.from(contexts).join();
       lastUrl = ps; updateContext();
-      if (Array.from(contexts).join() !== before && document.body) { clearAll(); seen = new WeakMap(); holders = new WeakMap(); opened = new WeakMap(); openedWatch = ''; roots = [document.body]; }   // review 2 C: judged from scratch, no stuck veils
+      if (Array.from(contexts).join() !== before && document.body) { clearAll(); seen = new WeakMap(); holders = new WeakMap(); memory.forgetOpened(); openedWatch = openedFold = ''; roots = [document.body]; }   // review 2 C: judged from scratch, no stuck veils
     }
     let n = 0;
     for (const root of roots) {
@@ -773,15 +829,17 @@
     if (redo.size && !inRedo) { const r = Array.from(redo).filter((x) => x.isConnected); redo.clear(); inRedo = true; try { if (r.length) scan(r); } finally { inRedo = false; redo.clear(); } }
   }
 
-  function clearAll() {
+  function clearAll(keep) {
     for (const el of document.querySelectorAll('.pss-veil, .pss-removed')) unveil(el);
     for (const el of document.querySelectorAll('.pss-gone')) el.classList.remove('pss-gone');
     for (const el of document.querySelectorAll('.pss-fold')) unfold(el);
+    if (!keep) for (const el of document.querySelectorAll('.pss-leaving')) PL.noUndo(el);
     veiled.clear(); playerVeiled = false;
   }
-  function rescanAll() {
-    clearAll();
-    seen = new WeakMap(); holders = new WeakMap(); opened = new WeakMap(); openedWatch = '';   // judge everything again with the new settings
+  /** Judge everything again with the new settings. keep: what the person opened stays open (only their place in a series changed, a pause ended). */
+  function rescanAll(keep) {
+    clearAll(keep);
+    seen = new WeakMap(); holders = new WeakMap(); if (!keep) { memory.forgetOpened(); openedWatch = openedFold = ''; }
     lastUrl = '';
     if (document.body) scan([document.body]);
   }
@@ -793,7 +851,8 @@
     const roots = new Set();
     for (const m of list) {
       if (m.type === 'childList') {
-        for (const n of m.addedNodes) { const e = n.nodeType === 1 ? n : n.parentElement; if (e) roots.add(e); }
+        for (const n of m.addedNodes) { const e = n.nodeType === 1 ? n : n.parentElement; if (e && !(e.classList && e.classList.contains('pss-ui'))) roots.add(e); }
+        for (const n of m.removedNodes) if (n.localName === 'pss-plate' && PL.hostOf(m.target) === n) plateLost(m.target);
       } else if (m.type === 'characterData') { if (m.target.parentElement) roots.add(m.target.parentElement); }
       else if (m.type === 'attributes') roots.add(m.target);
     }
@@ -811,32 +870,44 @@
   let armedEl = null; let armTimer = 0;
   function disarm() {
     if (!armedEl) return;
-    armedEl.classList.remove('pss-armed');
+    armedEl.classList.remove('pss-armed'); PL.state(armedEl, false);
     if (armedEl.dataset.pssBase) armedEl.dataset.pssLabel = armedEl.dataset.pssBase;
     armedEl = null;
   }
   function onClick(e) {
-    if (!e.isTrusted) return;
+    if (!e.isTrusted || stopped) return;
     const path = e.composedPath ? e.composedPath() : [e.target];
+    const ours = (host, cls) => !!host && path.some((x) => x && x.classList && x.classList.contains(cls) && x.getRootNode() === host.shadowRoot);        // our own button, not a class of the page
+    if (path.some(isPill)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); const b = path.find((x) => x && x.classList && x.classList.contains('pss-leaving')); if (b) { if (ours(PL.pillOf(b), 'un')) PL.notSpoiler(b, t('pl_not_ok')); else PL.back(b); } return; }
     const el = path.find((x) => x && x.classList && (x.classList.contains('pss-veil') || x.classList.contains('pss-fold')));
     if (!el) return;
     // a click on the fold bar only (not on comments that were shown)
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    if (armedEl !== el) {
+    const res = whyOf.get(el) || {};
+    const seenIt = canMark(res) && ours(PL.hostOf(el), 'b');
+    if (armedEl !== el && !seenIt) {
       disarm();
       armedEl = el;
       el.classList.add('pss-armed');
       el.dataset.pssLabel = el.classList.contains('pss-fold') ? t('fold_confirm') : t('veil_confirm');
+      PL.state(el, true);
       clearTimeout(armTimer); armTimer = setTimeout(disarm, 4000);
       return;
     }
+    if (seenIt) disarm();
     clearTimeout(armTimer); armedEl = null;
     if (el.dataset.pssReason) el.dataset.pssWas = el.dataset.pssReason;     // for "Not a spoiler? Report"
     const st = seen.get(el) || {};
     seen.set(el, Object.assign(st, { revealed: true }));
-    markOpened(el);
-    const hs = holders.get(el); if (hs) for (const x of hs) markOpened(x);
-    if (el.classList.contains('pss-fold')) unfold(el);
+    memory.open(el);
+    const hs = holders.get(el) ? Array.from(holders.get(el)) : []; for (const x of hs) memory.open(x);
+    const fold = el.classList.contains('pss-fold');
+    const wasPlayer = playerVeiled && (el === findPlayer() || el.matches('ytd-watch-metadata, #above-the-fold'));
+    PL.open(el, seenIt ? 'wink' : 'cover');
+    let before = null; if (seenIt) setTimeout(async () => { before = await watchedUpTo(res); }, 650);      // after the wink: every open tab is judged again
+    const code = fold || seenIt ? '' : codeOf(el, res, wasPlayer);        // nothing to know this block by next time: no "not a spoiler" button
+    PL.undo(el, t('pl_back'), fold, () => { hideAgain(el, res, hs, fold, wasPlayer); if (before) setProgress(res.key, () => before); }, code ? t('pl_not') : '', () => notASpoiler([code, ...hs.map((x) => memory.codeOf(x))]));
+    if (fold) { openedFold = location.href; unfold(el); }
     else {
       unveil(el, true);
       const player = playerVeiled ? findPlayer() : null;
@@ -846,35 +917,79 @@
       }
     }
   }
+  const isPill = (x) => !!x && x.localName === 'pss-undo';
+  /** The code a block is remembered by. A picture has no number of its own: it takes the one of its post, or of the page's only video. */
+  function codeOf(el, res, isPage) {
+    if (isPage) return memory.pageCode() || memory.codeOf(el);
+    if (res.reason !== 'media') return memory.codeOf(el);
+    const post = (cardSel && el.closest(cardSel)) || (linkSel && itemOfMedia(el));
+    return memory.codeOf(post || el) || memory.pageCode();
+  }
+  /** "Hide again": the block goes back under the same plate, as if it was never opened. */
+  function hideAgain(el, res, hs, fold, wasPlayer) {
+    if (!el.isConnected || !active()) return;
+    for (const x of [el, ...hs]) { memory.close(x); const st = seen.get(x); if (st) st.revealed = false; }
+    if (openedWatch && wasPlayer) { openedWatch = ''; const p = findPlayer(); if (p) seen.delete(p); }
+    if (fold) { openedFold = ''; checkFold(el); return; }
+    if (veil(el, res) && hs.length) { textVeils.set(el, res); for (const x of hs) { const st = seen.get(x); if (st) st.target = el; } }
+    checkWatchPage();
+  }
+  /** "Not a spoiler": this post is never covered again, on any page and in every tab. Only its code is kept, on this device. */
+  async function notASpoiler(list) {
+    const codes = Array.from(new Set(list.filter(Boolean)));
+    try { const r = await api.storage.local.get({ notSpoilers: [] }); memory.load(r.notSpoilers); await api.storage.local.set({ notSpoilers: memory.with(codes) }); } catch (e) { /* extension reloaded: open until the page is closed */ }
+  }
+  /** "Already watched" on the plate of a newer episode: the list remembers the episode (the same number as in the window). "Hide again" takes it back. */
+  const watchedUpTo = (res) => setProgress(res.key, (x) => (res.es ? { season: res.es, upTo: res.ep } : { upTo: Math.max(res.ep, parseInt(x.upTo, 10) || 0) }));
+  /** Changes the place in one list; gives back what was there before (null: nothing saved). */
+  async function setProgress(id, next) {
+    try {
+      const s = (await api.storage.local.get({ settings: {} })).settings || {}; const was = Array.isArray(s.shields) ? s.shields.find((x) => x && x.id === id) : null; if (!was) return null;
+      await api.storage.local.set({ settings: Object.assign({}, s, { shields: s.shields.map((x) => (x === was ? Object.assign({}, x, next(x)) : x)) }) });
+      return { season: was.season, upTo: was.upTo };
+    } catch (e) { return null; }        // extension reloaded: the block is open anyway
+  }
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && armedEl) { clearTimeout(armTimer); disarm(); } }, true);
   // the veil must win against the site's own click handlers and links underneath
   for (const type of ['click', 'mousedown', 'pointerdown', 'mouseup', 'auxclick']) {
     window.addEventListener(type, (e) => {
+      if (stopped) return;
       if (type === 'click') return onClick(e);
       const path = e.composedPath ? e.composedPath() : [e.target];
-      if (path.some((x) => x && x.classList && (x.classList.contains('pss-veil') || x.classList.contains('pss-fold')))) { e.stopPropagation(); e.stopImmediatePropagation(); if (type !== 'mousedown' && type !== 'pointerdown') e.preventDefault(); }
+      if (path.some((x) => x && x.classList && (x.classList.contains('pss-veil') || x.classList.contains('pss-fold') || isPill(x)))) { e.stopPropagation(); e.stopImmediatePropagation(); if (type !== 'mousedown' && type !== 'pointerdown') e.preventDefault(); }
     }, true);
   }
 
   /* ---------------------------------------------------------------- start */
   async function loadSettings() {
-    const r = await api.storage.local.get({ settings: {} });
-    S = Object.assign({}, DEFAULTS, r.settings || {});
-    shields = SS.activeShields(Array.isArray(S.shields) ? S.shields : DEFAULT_SHIELDS);
+    const r = await api.storage.local.get({ settings: {}, notSpoilers: [] });
+    S = SS.settingsOf(r.settings); memory.load(r.notSpoilers);
+    if (S.pausedUntil && !SS.isPaused(S)) S.pausedUntil = 0;        // a pause that is long over must not start the page again
+    shields = SS.activeShields(S.shields);
     trustedSet = new Set(String(S.trusted || '').split(/[\n,;]+/).map(handle).filter((x) => x.length >= 2));
     blockedSet = new Set(String(S.blocked || '').split(/[\n,;]+/).map(handle).filter((x) => x.length >= 2));
     lastUrl = '';
-    document.documentElement.classList.toggle('pss-brand', S.brand !== false);   // 1.4: small "Shield" name in the corner of the plate (switch in the window)
+    document.documentElement.classList.toggle('pss-brand', S.brand !== false);   // 1.6: MUTE on the plate (switch in the window); off = words only
   }
+  /* After an update a new copy starts in the same tab: the old one (it can no longer reach the extension) steps aside. */
+  let stopped = false; const HELLO = 'pss-copy';
+  const orphan = () => { try { return !api.runtime.id; } catch (e) { return true; } };
+  document.addEventListener(HELLO, () => { if (!stopped && orphan()) { stopped = true; observer.disconnect(); disarm(); } });
   function start() {
+    document.dispatchEvent(new CustomEvent(HELLO)); PL.sweep();
     observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label', 'href'] });
     rescanAll();
   }
+  const apart = (s) => JSON.stringify(Object.assign({}, s, { shields: s.shields.map((x) => Object.assign({}, x, { season: 0, upTo: 0 })) }));      // the settings without the place in each series
   api.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.notSpoilers) {       // marked in another tab: open it here too
+      memory.load(changes.notSpoilers.newValue); for (const x of Array.from(veiled)) if (x.isConnected && memory.knows(codeOf(x, whyOf.get(x) || {}))) unveil(x);
+    }
     if (area !== 'local' || !changes.settings) return;
-    loadSettings().then(() => { if (active()) rescanAll(); else clearAll(); });
+    const was = apart(S); loadSettings().then(() => { if (active()) rescanAll(was === apart(S)); else clearAll(); });
   });
   // pause ends on its own: check once a minute
-  setInterval(() => { if (S.pausedUntil && Date.now() >= S.pausedUntil && !document.querySelector('.pss-veil')) rescanAll(); }, 60000);
+  setInterval(() => { if (S.pausedUntil && !SS.isPaused(S)) { S.pausedUntil = 0; rescanAll(true); try { api.runtime.sendMessage({ type: 'pss:awake' }).catch(() => {}); } catch (e) { /* extension reloaded */ } } }, 15000);
   window.addEventListener('yt-navigate-finish', () => { lastUrl = ''; if (document.body) scan([document.body]); }, true);
   window.addEventListener('popstate', () => { lastUrl = ''; setTimeout(() => document.body && scan([document.body]), 300); });
 

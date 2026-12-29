@@ -6,12 +6,15 @@
    - isolation: the veil's huge z-index stays inside its own block, so the site's menus, the search suggestions
      and drop-downs are drawn above it (before, veils were drawn over Google's suggestion box and TikTok's menu).
    Own colours and font on every site (the plate must read on any page background). */
-:root { --pss-cover: #3A3E45; --pss-on-cover: #F4F5F3; --pss-signal: #F6D860; --pss-on-signal: #2A2D32; --pss-line: rgba(244, 245, 243, .22); --pss-cover-video: #2E3138; }
+/* 1.6: this cover is the lock; the plate with MUTE (content/plate.js) is drawn on top of it. Same colours, so nothing blinks. */
+:root { --pss-cover: #151A21; --pss-on-cover: #FFFFFF; --pss-signal: #F5C518; --pss-on-signal: #0D1117; --pss-line: #323A46; }
+:root.pss-light { --pss-cover: #F3F4F1; --pss-on-cover: #0D1117; --pss-line: #CBD0C9; }
 /* 1.5.0: a block the site already places itself (end-screen tiles of the YouTube player are absolute) keeps its own
    position — forcing relative pushed it out of its spot and out of the player's visible box, so it stayed uncovered. */
-.pss-veil, .pss-fading { isolation: isolate !important; }
-.pss-veil:not(.pss-pos), .pss-fading:not(.pss-pos) { position: relative !important; }
-.pss-veil::after, .pss-fading::after {
+.pss-veil, .pss-fold, .pss-leaving { --pss-live: block; }        /* the plate is drawn only while these styles are here (content/plate.js) */
+.pss-veil, .pss-leaving { isolation: isolate !important; }
+.pss-veil:not(.pss-pos), .pss-leaving:not(.pss-pos) { position: relative !important; }
+.pss-veil::after {
   content: attr(data-pss-label);
   position: absolute; inset: 0; z-index: 2147483000;
   display: flex; align-items: center; justify-content: center; text-align: center;
@@ -33,7 +36,7 @@
 
 /* folded comments: the whole section collapses into one bar */
 .pss-fold { position: relative !important; min-height: 64px !important; display: block !important; }
-.pss-fold > * { display: none !important; }
+.pss-fold > :not(.pss-ui) { display: none !important; }
 .pss-fold::before {
   content: attr(data-pss-label);
   display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; padding: 10px 16px; box-sizing: border-box;
@@ -44,14 +47,6 @@
 }
 .pss-fold.pss-armed::before { background: var(--pss-signal); color: var(--pss-on-signal); box-shadow: none; }
 
-/* 1.2 — a video under the veil: thick cover (a blur over a playing video is not reliable on every graphics card) */
-/* 1.4.0 — the name “Shield” rides on the second line of the caption we already draw in ::after; the site's own ::before is never touched */
-.pss-brand .pss-veil:not(.pss-small):not(.pss-tiny):not(.pss-fold)::after { content: attr(data-pss-label) " · Shield"; }
-.pss-veil.pss-video::after { background: var(--pss-cover-video); }
 /* 1.2 — the author of a hidden TikTok / Instagram item stays visible above the veil */
-.pss-veil .pss-keep { z-index: 2147483001 !important; }
+.pss-veil .pss-keep { z-index: 2147483002 !important; }
 .pss-veil .pss-keep.pss-keep-rel { position: relative !important; }
-/* 1.2 — shown on purpose: the veil fades out; covering stays instant (a spoiler must not flash) */
-@keyframes pss-fade-out { from { opacity: 1; } to { opacity: 0; } }
-.pss-fading::after { content: "" !important; animation: pss-fade-out .18s ease-out forwards; pointer-events: none !important; }
-@media (prefers-reduced-motion: reduce) { .pss-fading::after { animation: none; opacity: 0; } }

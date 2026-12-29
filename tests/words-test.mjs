@@ -175,7 +175,7 @@ ok(SS.normalize("GTA-6's ÉNDING!!!") === ' gta 6 s ending ', 'normalize (1.2: p
 // ---------------- 1.5.1: three lists from the site (63 in total) ----------------
 {
   const jj = (id, t, mode = 'spoilers') => SS.judge(SS.normalize(t), SS.preset(id), mode, false, null);
-  ok(SS.LIBRARY.length === 63, '1.5.1 library has 63 lists', SS.LIBRARY.length);
+  ok(SS.LIBRARY.length >= 63, '1.5.1 library has 63 lists', SS.LIBRARY.length);
   const ordinary = ['la bola negra es la ultima en el billar', 'you can see everything from the top of the tower', 'чёрный шар в бильярде', 'you can see everything in this photo',
     'gta 6 trailer', 'weather in warsaw tomorrow', 'zobaczysz wszystko jutro', '你能看見一切都很清楚', 'you can see everything 2026 has to offer'];
   const plainSpoil = ['you can see everything ending up in the trash', 'la bola negra final de la partida'];
@@ -187,5 +187,52 @@ ok(SS.normalize("GTA-6's ÉNDING!!!") === ' gta 6 s ending ', 'normalize (1.2: p
   const hit = [['la-bola-negra', 'La bola negra movie trailer'], ['neuromancer', 'Neuromancer Apple TV first look'], ['you-can-see-everything', 'You Can See Everything film review']];
   for (const [id, t] of hit) ok(jj(id, t, 'everything') !== '', '1.5.1 ' + id + ' catches its own title: ' + t, jj(id, t, 'everything'));
   ok(jj('you-can-see-everything', 'You Can See Everything movie ending explained') !== '', '1.5.1 you-can-see-everything spoilers mode catches the ending');
+}
+// ---------------- 1.6.0: twelve lists from the site (75 in total), horcrux words ----------------
+{
+  ok(SS.LIBRARY.length === 75, '1.6.0 library has 75 lists', SS.LIBRARY.length);
+  const J = (id, t, mode, ctx) => SS.judge(SS.normalize(t), SS.preset(id), mode || 'spoilers', !!ctx, null);
+  const HIDE = { 'stranger-than-heaven': 'Stranger Than Heaven ending explained', 'the-rookie': 'The Rookie season 8 finale: who dies', ink: 'Ink movie ending explained', elsinore: 'Elsinore film ending explained', painter: 'Painter movie ending explained', river: 'River 2027 ending explained', 'the-take': 'The Take movie ending explained', 'cocomelon-the-movie': 'CoComelon The Movie ending', fable: 'Fable game ending leaked', 'vought-rising': 'Vought Rising finale leaked', gatto: 'Pixar Gatto ending leaked', 'spice-and-wolf-merchant-meets-the-wise-wolf-season-2': 'Spice and Wolf ending explained', 'harry-potter-hbo': 'every horcrux and who dies, explained' };
+  for (const [id, t] of Object.entries(HIDE)) ok(J(id, t) !== '', '1.6.0 ' + id + ' hides: ' + t);
+  const KEEP = ['Printer ink ending up on my shirt', 'Tattoo ink explained', 'River Thames ending point', 'River Phoenix dies at 23', 'House painter leaked paint everywhere', 'Bob Ross painter explained', 'The take away from this meeting', 'My hot take: the ending was fine', 'A fable by Aesop: the ending explained', 'Fable of the fox and the grapes ending', 'The rookie quarterback dies laughing', 'NBA rookie of the year leaked', 'Gatto nero in giardino', 'Il gatto muore di fame', 'Hamlet at Elsinore castle tour', 'Река Волга, конец пути', 'Художник умер в 1890 году', 'CoComelon wheels on the bus', 'Чернила для принтера слив'];
+  for (const t of KEEP) for (const id of Object.keys(HIDE)) for (const m of ['spoilers', 'everything']) { const r = J(id, t, m); ok(r === '', '1.6.0 ' + id + ' keeps (' + m + '): ' + t, r); }
+}
+// ---------------- 1.6.0: whole titles with seasons and episodes (review of PR #28): where the person is, the title, covered or not ----------------
+{
+  const J = (p, season, upTo, text, x) => { const sh = SS.activeShields([Object.assign(p.t ? { id: 'own', title: p.t, mode: 'spoilers', on: true, season, upTo } : { id: p, preset: p, mode: 'spoilers', on: true, season, upTo }, x || {})]); return [!!SS.judgeAll(SS.normalize(text), sh, new Set(sh.map((y) => y.key))), JSON.stringify(SS.epRefs(SS.normalize(text), sh[0].game))]; };
+  const aot={t:'Атака титанов'},st={t:'Очень странные дела'},n911={t:'9-1-1'},sev='severance';
+const C=[
+    [aot,3,22,'Атака титанов 4 сезон 2 часть концовка: Эрен умирает',1],[aot,3,22,'Атака титанов 4-й сезон 2-я серия, кто умирает',1],[st,4,9,'Очень странные дела 5 сезон 1 часть: кто умирает',1],
+    [n911,8,2,'9-1-1 Season 8 Episode 15: Bobby dies',1],[n911,8,15,'9-1-1 Season 8 Episode 15: Bobby dies',0],['last-of-us',2,1,'The Last of Us Season 2, Episodes 1-3 ending explained',1],['last-of-us',2,3,'The Last of Us Season 2, Episodes 1-3 ending explained',0],
+    ['last-of-us',2,3,'The Last of Us S1E1 after Season 2 Episode 10: Mark dies',1],['one-piece',0,1190,'One Piece S2E3 live action and chapter 1197 leak',1],['one-piece',0,1190,'One Piece S2E3 live action',1],['one-piece',0,1190,'One Piece S21E1085 reaction',0],
+    [st,1,8,'Очень странные дела 2 сезон 1-8 серии концовка',1],['last-of-us',1,8,'The Last of Us Season 1 Episode 8 and Season 2 Episode 1: who dies',1],['last-of-us',2,1,'The Last of Us Season 1 Episode 8 and Season 2 Episode 1: who dies',0],
+    ['kaiju-8',2,3,'Kaiju No. 8 Season 2 Episode 1',0],['kaiju-8',2,3,'Kaiju No. 8 S2E11 ending, Kafka dies',1],['kaiju-8',2,3,'Kaiju No. 8 season 3 finale: Kafka dies',1],['kaiju-8',2,3,'怪獣8号 第2期 第5話',1],['kaiju-8',2,6,'怪獣8号 第2期 第5話',0],
+    ['rings-of-power',2,3,'Rings of Power season 1 was better, Celebrimbor dies in the finale',1],['rings-of-power',2,3,'Rings of Power season 1 ending explained',0],['rings-of-power',2,3,'Кольца власти финал 1 сезона',0],
+    [{t:'My Show'},0,3,'My Show S5E1 ending: Will dies',1],[{t:'My Show'},0,3,'My Show S1E2 ending: Will dies',0],
+    [{t:'Dark'},2,4,'Dark 2. Staffel 5. Folge',1],[{t:'Dark'},2,5,'Dark 2. Staffel 5. Folge',0],[{t:'Dark'},2,4,'Dark Staffel 2 Folge 5',1],[{t:'Dark'},2,5,'Dark, saison 2 épisode 5',0],[{t:'Dark'},2,5,'Dark, 3e saison 1er épisode',1],[{t:'Dark'},2,5,'Dark 2. sezon 6. bölüm',1],[{t:'Dark'},2,6,'Dark 2. sezon 6. bölüm',0],[{t:'Dark'},2,6,'Dark sezon 2 odcinek 7',1],[{t:'Dark'},2,6,'Dark 2x07 reaction',1],[{t:'Dark'},2,6,'Dark 2x05 reaction',0],[{t:'Dark'},2,6,'Dark temporada 2 capítulo 6 final',0],[{t:'Dark'},2,6,'Dark серия 5 сезон 2',0],[{t:'Dark'},2,6,'Dark серия 7 сезон 2',1],[{t:'Dark'},2,6,'Dark 5 серия 2 сезона',0],[{t:'Dark'},2,6,'Dark S2E1-8 recap',1],[{t:'Dark'},2,6,'Dark S2 E5',0],[{t:'Dark'},2,6,'Dark s2 ep 7',1],[{t:'Dark'},2,6,'Dark season 2 10 episodes ranked',1],[{t:'Dark'},2,6,'Dark season 2 episode 5 recap before season 3',0],
+    ['last-of-us',2,3,'The Last of Us season 3 official trailer',0,{mode:'everything',allow:['trailers','news','memes']}],['the-boys',5,3,'Homelander’s fate revealed: cast interview',1,{mode:'everything',allow:['trailers','news','memes'],upTo:0}],['the-boys',0,0,'Homelander muerto entrevista',1,{mode:'everything',allow:['news']}],['the-boys',0,0,'Финал: Бучер победил Хоумлендера, интервью, the boys finale',1,{mode:'everything',allow:['news']}],['the-boys',0,0,'Homelander final trailer release date revealed',0,{mode:'everything',allow:['news','trailers']}],
+];
+  for (const [p, s, u, text, want, x] of C) { const r = J(p, s, u, text, x); ok(r[0] === !!want, `1.6 on S${s}E${u}: ${want ? 'covered' : 'open'}: ${text}`, r); }
+}
+// ---------------- 1.6.0: seasons, "keep visible" ----------------
+{
+  const N1 = (x) => SS.normalize(x); const refs = (x) => JSON.stringify(SS.epRefs(N1(x), null));
+  const R = [['Show season 2 episode 5', 2, 5], ['Show S2E5', 2, 5], ['Show S02E05 review', 2, 5], ['Сериал 2 сезон 5 серия', 2, 5], ['Серія 5 сезон 2', 2, 5], ['Staffel 2 Folge 5', 2, 5], ['saison 2 épisode 5', 2, 5], ['temporada 2 episodio 5', 2, 5], ['sezon 2 odcinek 5', 2, 5], ['stagione 2 episodio 5', 2, 5], ['2. sezon 5. bölüm', 2, 5], ['シーズン2 第5話', 2, 5], ['시즌 2 5화', 2, 5], ['第二季 第5集', 2, 5], ['第2季 第5集', 2, 5], ['Show episode 5', 0, 5]];
+  for (const [x, s, e] of R) ok(SS.epRefs(N1(x), null).some((r) => r.s === s && r.e === e) && SS.epRefs(N1(x), null).every((r) => r.e === e || r.s === 0), '1.6 season and episode: ' + x, refs(x));
+  const hp = (o) => SS.activeShields([Object.assign({ id: 'harry-potter-hbo', preset: 'harry-potter-hbo', mode: 'everything', on: true }, o)]);
+  const J = (x, o) => { const r = SS.judgeAll(N1(x), hp(o), new Set(['harry-potter-hbo'])); return r ? r.reason : ''; };
+  const at = { season: 1, upTo: 3 };
+  ok(J('Harry Potter HBO S1E3 review', at) === '' && J('Harry Potter HBO S1E4 review', at) === 'episode', '1.6: on s1e3: e3 open, e4 covered');
+  ok(J('Harry Potter HBO season 2 episode 1', at) === 'episode', '1.6: the first episode of the next season is newer than episode 3');
+  ok(J('Harry Potter HBO season 1 episode 8', { season: 2, upTo: 1 }) === '', '1.6: an episode of a season already seen is open');
+  ok(J('Harry Potter HBO season 1 finale ending explained', { season: 2, upTo: 1 }) === '' && J('Harry Potter HBO season 1 finale ending explained', at) !== '', '1.6: a finished season is open, the current one is not');
+  ok(J('Harry Potter HBO episode 4', { upTo: 3 }) === 'episode' && J('Harry Potter HBO episode 2', { upTo: 3 }) === '', '1.6: without a season it works as before');
+  const full = SS.judgeAll(N1('Harry Potter HBO season 2 episode 1'), hp(at), new Set()); ok(full.ep === 1 && full.es === 2 && full.at === 3 && full.as === 1, '1.6: the plate gets both seasons', full);
+  ok(J('Harry Potter HBO official trailer') !== '' && J('Harry Potter HBO official trailer', { allow: ['trailers'] }) === '', '1.6 keep visible: trailers');
+  ok(J('Harry Potter HBO trailer: who dies, ending explained', { allow: ['trailers'] }) !== '', '1.6 keep visible: an explicit spoiler stays covered');
+  ok(J('Гарри Поттер сериал: трейлер', { allow: ['trailers'] }) === '' && J('ハリー・ポッター ドラマ 予告', { allow: ['trailers'] }) === '' && J('Harry Potter series Besetzung', { allow: ['news'] }) === '' && J('Harry Potter HBO memes', { allow: ['memes'] }) === '', '1.6 keep visible: other languages, news, memes');
+  ok(J('Harry Potter HBO cosplay', { allowWords: 'cosplay' }) === '' && J('Harry Potter HBO cosplay leak', { allowWords: 'cosplay' }) !== '', '1.6 keep visible: own words, a leak stays covered');
+  ok(J('Harry Potter HBO episode 5 trailer', { allow: ['trailers'], upTo: 3 }) === 'episode', '1.6 keep visible: a trailer of an episode not reached yet stays covered');
+  ok(J('Harry Potter HBO something', { allow: ['nonsense', 5, null] }) !== '', '1.6 keep visible: garbage in the settings is ignored');
 }
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
