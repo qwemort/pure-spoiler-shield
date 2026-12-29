@@ -6,13 +6,31 @@ A browser extension that blurs or hides spoilers for the games, shows, films and
 
 - Chrome: https://chromewebstore.google.com/detail/aloilpojkoblacapdlknacjiljgjibng
 - Firefox (computer and Android): https://addons.mozilla.org/firefox/addon/pure-mute/
+- Site with word lists and spoiler dates for each title: https://mutespoilers.com/
 - How it works, permissions and the latest network check: https://mutespoilers.com/extension/how-it-works/
+- Compared with nine other spoiler blockers, including where they do more: https://mutespoilers.com/extension/compare/
+
+In the Chrome Web Store it is listed as "Spoiler Blocker — Pure Mute for Games, Shows & Anime". It is the same extension.
+
+## Quick answers
+
+**Does it have ready word lists?** Yes, 63 in version 1.5.2, for games, series, films and anime. Pick a title and type nothing. You can also add any title or word yourself.
+
+**Does it work on YouTube?** Yes: video cards, Shorts and comments. YouTube has no way to mute words by itself. Reddit and X work from the start too, other sites after you allow them in the extension window.
+
+**Does it send anything?** No. No network requests, no account, no analytics. A robot checks the code and the running extension every week.
+
+**Is it free?** Yes, everything. There is no paid version.
+
+**Does it work on a phone?** In Firefox for Android. It cannot work inside the YouTube, TikTok or Reddit apps: use the [word lists for muted words](https://mutespoilers.com/) there.
+
+**What about a show that airs weekly, like the Harry Potter series on HBO?** Turn on "I watched up to episode N", and later episodes stay covered. Dates of new episodes: https://mutespoilers.com/tv/harry-potter-hbo-series/
 
 ## Why the source is here
 
 So you can check the claims instead of trusting them. The extension checks the visible text of titles, descriptions and comments locally and covers the items that match. The extension makes no network requests at all. You can verify this in `src/`, or read the auto-generated [privacy report](PRIVACY-REPORT.md), which lists every request to an external server found in the code.
 
-Permissions (see `manifests/`): `storage`, `scripting`, `contextMenus`; content scripts only on YouTube, Reddit and X. No other website access.
+Permissions (see `manifests/`): `storage`, `scripting`, `contextMenus`; content scripts only on YouTube, Reddit and X. Any other site only after you allow it yourself (`optional_host_permissions`).
 
 ## License: source-available, not open source
 
@@ -24,7 +42,7 @@ This code is licensed under the [PolyForm Shield License 1.0.0](LICENSE). In pla
 
 ## Free, all of it
 
-Since 1.4 everything is free: all ready-made lists (60 in 1.5.0), your own titles, "I watched up to episode N", release and end dates, trusted channels and backup. No account, no license, no network requests. Versions up to 1.3 had a paid Pro tier; it was removed.
+Since 1.4 everything is free: all ready-made lists (63 in 1.5.2), your own titles, "I watched up to episode N", release and end dates, trusted channels and backup. No account, no license, no network requests. Versions up to 1.3 had a paid Pro tier; it was removed.
 
 ## Limits
 
